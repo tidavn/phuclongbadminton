@@ -288,7 +288,7 @@ export default function Home() {
               <span>
                 <span className="block text-[1.1rem] font-black text-white">PHÚC LONG BADMINTON</span>
                 <p className="mt-2 max-w-[460px] text-[0.95rem] leading-relaxed">
-                  Câu lạc bộ cầu lông Phúc Long — Since 2025, 5 cơ sở tại Hà Nội. Giải Nội Bộ lần 2 năm 2026 thi đấu ngày 05/12/2026, khai mạc 7h30, thi đấu 8h00, trọng tài chính Nam Kenny.
+                  Câu lạc bộ Phúc Long Badminton - Since 2025
                 </p>
               </span>
             </div>
