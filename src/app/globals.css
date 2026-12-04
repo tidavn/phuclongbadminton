@@ -281,9 +281,6 @@ html, body { overflow-x: clip; }
   .hero2-wm { width: min(900px, 130%); }
   .hero2-glow { width: min(960px, 140%); }
 }
-.tn-num{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;border-radius:.45rem;background:#f3edfd;color:#5011a0;font-size:.75rem;font-weight:800;padding:0 .3rem}
-.tab-on .tn-num{background:rgba(255,255,255,.22);color:#fff}
-
 /* The boc tham tim (slot-stage nhu demo) */
 .slot-stage{position:relative;overflow:hidden;border-radius:18px;padding:26px 20px 22px;text-align:center;color:#fff;background:radial-gradient(120% 160% at 50% 0%,#6d28c9,#5011a0 55%,#2a0657);border:2px solid transparent}
 .slot-stage.revealed{border-color:#f5b921;box-shadow:0 0 0 4px rgba(245,185,33,.35)}

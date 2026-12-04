@@ -17,13 +17,13 @@ import {
 } from '@/components/tabs';
 
 const TABS = [
-  { id: 'overview', num: 1, label: 'Tổng quan' },
-  { id: 'draw', num: 2, label: 'Bốc thăm' },
-  { id: 'schedule', num: 3, label: 'Lịch thi đấu' },
-  { id: 'live', num: 4, label: 'Live Score & Nhập điểm' },
-  { id: 'standings', num: 5, label: 'Xếp hạng' },
-  { id: 'bracket', num: 6, label: 'Sơ đồ' },
-  { id: 'rules', num: 7, label: 'Điều lệ' },
+  { id: 'overview', label: 'Tổng quan' },
+  { id: 'draw', label: 'Bốc thăm' },
+  { id: 'schedule', label: 'Lịch thi đấu' },
+  { id: 'live', label: 'Live Score & Nhập điểm' },
+  { id: 'standings', label: 'Xếp hạng' },
+  { id: 'bracket', label: 'Sơ đồ' },
+  { id: 'rules', label: 'Điều lệ' },
 ];
 
 async function fetchState(): Promise<FullState> {
@@ -245,8 +245,8 @@ export default function Home() {
       {/* Hero nhu demo: nam TREN thanh tab, hien tren MOI tab. */}
       <SiteHero now={now} />
 
-      {/* Thanh tab TRANG, dinh tren cung (nhu demo): tab danh so, tab chon
-          la vien tim; can giua tren desktop >=1100px. */}
+      {/* Thanh tab TRANG, dinh tren cung (nhu demo): tab chi ten, khong
+          danh so; tab chon la vien tim; can giua tren desktop >=1100px. */}
       <div className="sticky top-0 z-40 border-b border-violet-100 bg-white/95 shadow-[0_8px_20px_-14px_rgba(42,6,87,0.45)]">
         <nav ref={navRef} aria-label="Các mục của trang giải đấu" className="mx-auto flex max-w-[1180px] flex-nowrap gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] min-[1100px]:justify-center min-[1100px]:overflow-x-visible [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => (
@@ -259,7 +259,6 @@ export default function Home() {
                 tab === t.id ? 'tab-on border-[#5011a0] bg-[#5011a0] text-white' : 'border-transparent bg-transparent text-[#55496e] hover:bg-[#f3edfd] hover:text-[#5011a0]'
               }`}
             >
-              <span className="tn-num">{t.num}</span>
               {t.label}
             </button>
           ))}
