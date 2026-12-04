@@ -9,6 +9,7 @@ import {
   POSITIONS,
   buildFlatSchedule,
   computePrizes,
+  thirdPlaceNote,
   fmtClock,
   fmtTimeVN,
   matchContentLabel,
@@ -215,23 +216,6 @@ export function HonorsSection({ state }: { state: FullState }) {
       .filter((n): n is string => !!n)
       .join(' · ');
   };
-  // Ghi chu Giai Ba nhu demo: tong diem ban ket + hieu so + ma tran.
-  const thirdNote = (() => {
-    if (!prizes.third) return '';
-    for (const tid of ['BK-01', 'BK-02']) {
-      const p = state.pairings.find((x) => x.id === tid);
-      if (!p) continue;
-      const loserId = p.winner_team_id === p.team_a_id ? p.team_b_id : p.team_a_id;
-      if (loserId !== prizes.third.teamId) continue;
-      const m4 = p.matches.find((m) => m.match_no === 4);
-      if (!m4 || m4.score_a == null || m4.score_b == null) continue;
-      const total = loserId === p.team_a_id ? m4.score_a : m4.score_b;
-      const winTotal = loserId === p.team_a_id ? m4.score_b : m4.score_a;
-      const diff = total - winTotal;
-      return `Tổng điểm bán kết ${total} · hiệu số ${diff > 0 ? '+' : ''}${diff} (${tid})`;
-    }
-    return '';
-  })();
   const pod = (w: PrizeWinner | null, rank: '1' | '2' | '3', cls: string, medalCls: string, glowCls: string, label: string) => {
     if (!w) return null;
     return (
@@ -276,11 +260,6 @@ export function HonorsSection({ state }: { state: FullState }) {
               </span>
             ))}
           </div>
-        )}
-        {thirdNote && (
-          <p className="mx-auto mt-2.5 max-w-[900px] text-[0.9rem] font-semibold text-[#e2d8fa]">
-            Giải Ba: {thirdNote} — đội thua bán kết có tổng điểm bán kết cao hơn.
-          </p>
         )}
         <div className="mt-4 text-center">
           <button
@@ -2466,6 +2445,9 @@ export function ScoringTab({ state, act, notify, now, onStartMatch, anyRef = fal
     void changed;
   }, [state.pairings]);
   const isOpen = (m: MatchState) => openMap[m.id] ?? m.status !== 'finished';
+  // Ly do Giai Ba: chi hien 1 dong ngan duoi the luot ban ket cua doi
+  // duoc Ba, khi ca 2 ban ket da xong (da chot Ba). Khong hien o Vinh danh.
+  const thirdNote = thirdPlaceNote(state);
   return (
     <div className="space-y-4">
       <Card>
@@ -2486,6 +2468,11 @@ export function ScoringTab({ state, act, notify, now, onStartMatch, anyRef = fal
           </div>
           <p className="mt-1 text-sm font-bold">{p.team_a_name ?? 'Chưa xếp đội'} vs {p.team_b_name ?? 'Chưa xếp đội'}</p>
           <TieWinnerBanner p={p} />
+          {thirdNote && thirdNote.pairingId === p.id && (
+            <p className="mt-2 text-sm font-semibold text-slate-600">
+              Giải Ba: {thirdNote.text} — đội thua bán kết có tổng điểm bán kết cao hơn.
+            </p>
+          )}
           {p.team_a_id && p.team_b_id ? (
             <>
               <TieWinnerTools key={`${p.id}-${p.winner_team_id}-${p.winner_manual}`} p={p} act={act} notify={notify} disabled={!anyRef} />

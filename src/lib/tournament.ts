@@ -302,6 +302,29 @@ export function computePrizes(state: FullState): Prizes {
   return { champion, runnerUp, third, consolation, anyDecided, allDecided: champion != null };
 }
 
+// Ghi chu ly do Giai Ba (chi co khi ca 2 ban ket da xong va da chot
+// duoc doi Ba): tong diem ban ket + hieu so cua doi duoc Ba trong tran
+// ban ket cua minh + ma tran. Dung de hien 1 dong ngan duoi the luot
+// ban ket do trong tab Live Score & Nhap diem — KHONG hien trong muc
+// Vinh danh (giu buc vinh danh sach, chi ten doi + thanh vien).
+export function thirdPlaceNote(state: FullState): { pairingId: string; text: string } | null {
+  const prizes = computePrizes(state);
+  if (!prizes.third) return null;
+  for (const tid of ['BK-01', 'BK-02']) {
+    const p = state.pairings.find((x) => x.id === tid);
+    if (!p) continue;
+    const loserId = p.winner_team_id === p.team_a_id ? p.team_b_id : p.team_a_id;
+    if (loserId !== prizes.third.teamId) continue;
+    const m4 = p.matches.find((m) => m.match_no === 4);
+    if (!m4 || m4.score_a == null || m4.score_b == null) continue;
+    const total = loserId === p.team_a_id ? m4.score_a : m4.score_b;
+    const winTotal = loserId === p.team_a_id ? m4.score_b : m4.score_a;
+    const diff = total - winTotal;
+    return { pairingId: tid, text: `Tổng điểm bán kết ${total} · hiệu số ${diff > 0 ? '+' : ''}${diff} (${tid})` };
+  }
+  return null;
+}
+
 export function fmtClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const m = Math.floor(s / 60);
