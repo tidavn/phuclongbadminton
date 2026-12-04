@@ -321,7 +321,7 @@ export function SiteHero({ now }: { now: number }) {
           5 đội · 20 vận động viên · 8 lượt đấu · 32 trận đôi. Mỗi trận đánh tới 21 điểm riêng — đội chạm tổng 80 điểm trước thắng lượt đấu.
         </p>
         <div className="hero2-row mt-5 flex flex-wrap gap-2">
-          {['Thứ Bảy · 05/12/2026', 'Khai mạc 7h30 · Thi đấu 8h00', 'Kết thúc khoảng 15h05 · Không nghỉ trưa', 'Trọng tài chính: Nam Kenny', '2 sân thi đấu'].map((c) => (
+          {['Thứ Bảy · 05/12/2026', 'Khai mạc 7h30 · Thi đấu 8h00', 'Kết thúc khoảng 15h20 · Không nghỉ trưa', 'Trọng tài chính: Nam Kenny', '2 sân thi đấu'].map((c) => (
             <span key={c} className="inline-flex items-center rounded-[11px] border border-white/25 bg-white/10 px-3 py-2 text-[0.95rem] font-semibold text-white">
               {c}
             </span>
@@ -394,7 +394,7 @@ export function OverviewTab({ state }: TabProps) {
         </div>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ['Ngày thi đấu', 'Thứ Bảy, 05/12/2026', 'Khai mạc 7h30 · bắt đầu thi đấu 8h00 · dự kiến kết thúc khoảng 15h05.'],
+            ['Ngày thi đấu', 'Thứ Bảy, 05/12/2026', 'Khai mạc 7h30 · bắt đầu thi đấu 8h00 · dự kiến kết thúc khoảng 15h20.'],
             ['Thể thức', 'Cuộc Đua 80 Điểm', 'Mỗi lượt đấu gồm 4 trận đôi; tổng điểm của 4 trận quyết định đội thắng lượt.'],
             ['Quy mô', '5 đội · 20 VĐV · 32 trận', '8 lượt đấu: 4 lượt vòng nhánh và 4 lượt loại trực tiếp (play-off, 2 bán kết, chung kết).'],
             ['Trọng tài chính', 'Nam Kenny', '2 sân thi đấu song song, mỗi sân có trọng tài riêng bấm điểm trực tiếp.'],
@@ -459,9 +459,9 @@ export function OverviewTab({ state }: TabProps) {
           {[
             ['7h30', 'Khai mạc', 'Điểm danh 5 đội, phổ biến thể thức Cuộc Đua 80 Điểm.'],
             ['8h00 – 10h30', 'Vòng nhánh', '4 lượt vòng nhánh trên 2 sân: Nhánh 1 đánh vòng tròn 3 lượt, Nhánh 2 đánh 1 lượt.'],
-            ['10h45', 'Play-off PO-01', 'Ba Nhánh 1 gặp Nhì Nhánh 2 — thắng đi tiếp vào bán kết BK-01.'],
-            ['12h00 – 13h25', 'Bán kết BK-01 và BK-02', 'BK-02: Nhì N1 gặp Nhất N2 · BK-01: Nhất N1 gặp đội thắng PO-01.'],
-            ['13h55 – 15h05', 'Chung kết CK-01 và trao giải', 'Hai đội thắng bán kết tranh ngôi vô địch, sau đó vinh danh và trao giải cho cả 5 đội.'],
+            ['10h45', 'Play-off PO-01 & Bán kết BK-02', 'PO-01: Ba Nhánh 1 gặp Nhì Nhánh 2 — thắng đi tiếp vào bán kết BK-01 · BK-02: Nhì Nhánh 1 gặp Nhất Nhánh 2. Mỗi lượt đánh trọn trên một sân (PO-01 sân 1, BK-02 sân 2).'],
+            ['12h45 – 13h55', 'Bán kết BK-01', 'Nhất Nhánh 1 gặp đội thắng PO-01.'],
+            ['14h10 – 15h20', 'Chung kết CK-01 và trao giải', 'Hai đội thắng bán kết tranh ngôi vô địch, sau đó vinh danh và trao giải cho cả 5 đội.'],
           ].map(([time, title, desc]) => (
             <div key={time} className="relative pb-[18px] pl-12 last:pb-1.5">
               <span className="absolute left-[3px] top-[3px] grid h-[27px] w-[27px] place-items-center rounded-full border-[3px] border-[#5011a0] bg-white">
@@ -1277,7 +1277,7 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
 // ---------------- Tab Lich thi dau ----------------
 // ---------------- Tab Lich thi dau ----------------
 export function ScheduleTab({ state, now }: TabProps) {
-  // Lich timeline (phuong an demo): thanh tien trinh ngay 08:00 -> 15:05,
+  // Lich timeline (phuong an demo): thanh tien trinh ngay 08:00 -> 15:20,
   // bo loc theo vong, 32 the tran 2 phia nhom theo moc gio, mau vien theo
   // vong, ket qua tung luot o duoi. Lich chi co sau khi boc tham xong
   // 15/15 VA da chia nhanh (3 doi N1, 2 doi N2).
@@ -1286,7 +1286,7 @@ export function ScheduleTab({ state, now }: TabProps) {
   const intro = (
     <Card>
       <p className="text-sm text-slate-700">
-        <b>{TOURNAMENT.dateLabel}</b> · Khai mạc <b>{TOURNAMENT.openingLabel}</b> · Bắt đầu <b>{TOURNAMENT.startLabel}</b> · Trọng tài chính <b>{TOURNAMENT.referee}</b> · <b>{TOURNAMENT.courts} sân</b> · Vòng nhánh 08:00–10:30, mỗi trận 15 phút; lịch chạy <b>xuyên suốt, không nghỉ trưa</b> — play-off 10:45, bán kết 12:00–13:40, chung kết 13:55–15:05.
+        <b>{TOURNAMENT.dateLabel}</b> · Khai mạc <b>{TOURNAMENT.openingLabel}</b> · Bắt đầu <b>{TOURNAMENT.startLabel}</b> · Trọng tài chính <b>{TOURNAMENT.referee}</b> · <b>{TOURNAMENT.courts} sân</b> · Vòng nhánh 08:00–10:30, mỗi trận 15 phút; lịch chạy <b>xuyên suốt, không nghỉ trưa</b> — play-off PO-01 và bán kết BK-02 cùng bắt đầu 10:45 (mỗi lượt một sân), bán kết BK-01 lúc 12:45, chung kết 14:10–15:20.
       </p>
       <p className="mt-2 text-sm text-slate-700">
         Giờ hiển thị chỉ là <b>dự kiến</b> — trận có thể nhanh hoặc chậm hơn. Khi trận đầu tiên bắt đầu, giờ bắt đầu thực tế đó làm <b>mốc chuẩn</b> và các trận sau tự dời theo giờ kết thúc thật. Giờ bắt đầu và kết thúc thực tế của mỗi trận được ghi lại vào số liệu.
@@ -1338,10 +1338,10 @@ export function ScheduleTab({ state, now }: TabProps) {
   const pct = Math.round((finishedCount / 32) * 100);
   const marks = [
     { t: '08:00', l: 'Vòng nhánh', p: 0 },
-    { t: '10:45', l: 'Play-off', p: 39 },
-    { t: '12:00', l: 'Bán kết', p: 56 },
-    { t: '13:55', l: 'Chung kết', p: 84 },
-    { t: '15:05', l: 'Kết thúc', p: 100 },
+    { t: '10:45', l: 'Play-off · BK-02', p: 38 },
+    { t: '12:45', l: 'Bán kết 1', p: 65 },
+    { t: '14:10', l: 'Chung kết', p: 84 },
+    { t: '15:20', l: 'Kết thúc', p: 100 },
   ];
   const stageLabelOf = (p: PairingState): string =>
     p.stage === 'branch' ? `Vòng nhánh · Nhánh ${p.branch === 'N1' ? '1' : '2'}` : p.label;
@@ -1406,12 +1406,12 @@ export function ScheduleTab({ state, now }: TabProps) {
     <div className="space-y-4">
       {schedHeader}
       {intro}
-      {/* (1) Thanh tien trinh ngay thi dau 08:00 → 15:05 */}
+      {/* (1) Thanh tien trinh ngay thi dau 08:00 → 15:20 */}
       <Card>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-[1.12rem] font-black text-[#2a0657]">Ngày thi đấu — Thứ Bảy 05/12/2026</p>
-            <p className="text-[0.95rem] font-semibold text-slate-500">Khai mạc 7h30 · Thi đấu 8h00 – 15h05 · Không nghỉ trưa · Trọng tài chính: Nam Kenny</p>
+            <p className="text-[0.95rem] font-semibold text-slate-500">Khai mạc 7h30 · Thi đấu 8h00 – 15h20 · Không nghỉ trưa · Trọng tài chính: Nam Kenny</p>
           </div>
           <div className="text-right">
             <b className="block text-2xl font-black leading-none text-[#5011a0] tabular-nums">{finishedCount}/32</b>

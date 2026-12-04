@@ -5,7 +5,7 @@
 // Local/dev khong co URL: dung pg-mem (Postgres ao trong bo nho) de kiem
 // thu day du bang cung ma SQL. Chi dung cho dev.
 import { Pool } from 'pg';
-import { PAIRING_DEFS, MATCH_DEFS, SEED_PLAYERS, TOURNAMENT } from './tournament';
+import { PAIRING_DEFS, MATCH_DEFS, SEED_PLAYERS, TOURNAMENT, courtForMatch } from './tournament';
 
 export type DbMode = 'postgres' | 'memory';
 
@@ -268,7 +268,9 @@ export async function seedIfEmpty(): Promise<boolean> {
           [d.id, d.stage, d.branch, now],
         );
         for (const m of MATCH_DEFS) {
-          const court = m.no === 1 ? 1 : m.no === 2 ? 2 : 1;
+          // San theo lich co dinh (PO-01 tron San 1, BK-02 tron San 2...) —
+          // cung nguon voi lich hien thi, de reset moi luu dung san ngay.
+          const court = courtForMatch(`${d.id}-M${m.no}`, m.no);
           await q(
             `INSERT INTO matches (id, pairing_id, match_no, court, score_a, score_b, status, started_at, ended_at, duration_seconds, created_at) VALUES ($1, $2, $3, $4, NULL, NULL, 'scheduled', NULL, NULL, NULL, $5) ON CONFLICT (id) DO NOTHING`,
             [`${d.id}-M${m.no}`, d.id, m.no, court, now],

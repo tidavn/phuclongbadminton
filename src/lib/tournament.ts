@@ -36,7 +36,7 @@ export const TOURNAMENT = {
   matchRefMinutes: 15,
   breakMinutes: 5,
   breakBeforeDeciderMinutes: 10,
-  expectedFinish: '~15:05',
+  expectedFinish: '~15:20',
 };
 
 export const CLUB = {
@@ -472,8 +472,13 @@ export interface SchedOutput {
 // Nhanh 2 xong luc 09:00 thi San 2 phu danh Nhanh 1 luon (nhan Luot 3,
 // dan xen voi Luot 2 o San 1 sao cho doi chung khong bao gio phai co mat
 // o 2 san cung luc) — 4 o "Cho doi chung" la bat kha khang vi doi chung
-// dang ban dau o san ben. Khong nghi trua: lich chay xuyen suot,
-// PO 10:45, BK-02 12:00, BK-01 12:20, CK 13:55-15:05.
+// dang ban dau o san ben. Khong nghi trua: lich chay xuyen suot.
+// Vong knock-out (tu 10:45): PO-01 danh tron tren San 1 (M1->M2->M3->M4),
+// BK-02 danh tron tren San 2 cung gio — 2 doi BK-02 da ro sau vong nhanh
+// nen danh song song voi PO duoc. BK-01 doi thang PO-01 nen chi danh sau
+// khi PO xong (12:45); CK 14:10-15:20. Moi tran trong luot cach nhau
+// 30' (tran 15' + nghi 15') de VDV co nghi that: Nu la nguoi duy nhat
+// danh 2 tran lien tiep (M2->M3) nen khoang nghi M2->M3 phai >= 15'.
 // Lich co dinh (phut tinh tu 08:00) + san co dinh cho moi tran:
 const FIXED_SCHEDULE: Record<string, { court: number; startMin: number }> = {
   'N1-01-M1': { court: 1, startMin: 0 },
@@ -493,32 +498,39 @@ const FIXED_SCHEDULE: Record<string, { court: number; startMin: number }> = {
   'N2-01-M3': { court: 2, startMin: 30 },
   'N2-01-M4': { court: 2, startMin: 45 },
   'PO-01-M1': { court: 1, startMin: 165 },
-  'PO-01-M2': { court: 2, startMin: 165 },
-  'PO-01-M3': { court: 1, startMin: 195 },
-  'PO-01-M4': { court: 1, startMin: 220 },
-  'BK-01-M1': { court: 1, startMin: 260 },
-  'BK-01-M2': { court: 2, startMin: 260 },
-  'BK-01-M3': { court: 1, startMin: 300 },
-  'BK-01-M4': { court: 1, startMin: 325 },
-  'BK-02-M1': { court: 1, startMin: 240 },
-  'BK-02-M2': { court: 2, startMin: 240 },
-  'BK-02-M3': { court: 1, startMin: 280 },
-  'BK-02-M4': { court: 2, startMin: 325 },
-  'CK-01-M1': { court: 1, startMin: 355 },
-  'CK-01-M2': { court: 2, startMin: 355 },
-  'CK-01-M3': { court: 1, startMin: 385 },
-  'CK-01-M4': { court: 1, startMin: 410 },
+  'PO-01-M2': { court: 1, startMin: 195 },
+  'PO-01-M3': { court: 1, startMin: 225 },
+  'PO-01-M4': { court: 1, startMin: 255 },
+  'BK-01-M1': { court: 1, startMin: 285 },
+  'BK-01-M2': { court: 2, startMin: 285 },
+  'BK-01-M3': { court: 1, startMin: 315 },
+  'BK-01-M4': { court: 1, startMin: 340 },
+  'BK-02-M1': { court: 2, startMin: 165 },
+  'BK-02-M2': { court: 2, startMin: 195 },
+  'BK-02-M3': { court: 2, startMin: 225 },
+  'BK-02-M4': { court: 2, startMin: 255 },
+  'CK-01-M1': { court: 1, startMin: 370 },
+  'CK-01-M2': { court: 2, startMin: 370 },
+  'CK-01-M3': { court: 1, startMin: 400 },
+  'CK-01-M4': { court: 1, startMin: 425 },
 };
+// San cua tran theo lich co dinh (dung chung cho seed DB + hien thi):
+// san mac dinh (M1 -> 1, M2 -> 2, con lai -> 1) chi dung khi tran chua co
+// trong lich co dinh.
+export function courtForMatch(id: string, matchNo: number): number {
+  return FIXED_SCHEDULE[id]?.court ?? (matchNo === 1 ? 1 : matchNo === 2 ? 2 : 1);
+}
 // Moc san giai doan (phut tu 08:00): giai doan sau khong bat dau som hon
 // moc nay ke ca khi giai doan truoc ket thuc som — giu khoang nghi toi
-// thieu cho doi vao vong sau (thang PO nghi 25' truoc BK-01, 2 doi vao
+// thieu cho doi vao vong sau (thang PO nghi 15' truoc BK-01, 2 doi vao
 // chung ket nghi 15' sau ban ket; doi vua xong luot cuoi vong nhanh
-// nghi 15' truoc PO).
+// nghi 15' truoc PO; BK-02 danh song song voi PO tu 10:45 nen moc
+// "semi" 285 chi khoa BK-01, khong khoa BK-02).
 const STAGE_FLOOR_MIN: Record<PairingStage, number> = {
   branch: 0,
   playoff: 165,
-  semi: 240,
-  final: 355,
+  semi: 285,
+  final: 370,
 };
 
 export function computeSlotSchedule(inputs: SchedInput[], nowMs: number = Date.now()): Map<string, SchedOutput> {
