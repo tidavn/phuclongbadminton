@@ -518,17 +518,11 @@ export function OverviewTab({ state }: TabProps) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[1.4fr_1fr]">
           <figure className="relative m-0 overflow-hidden rounded-2xl shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/smash.webp" alt="Vận động viên Phúc Long Badminton bật nhảy đập cầu" className="aspect-[16/10] h-full w-full object-cover" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(transparent,rgba(42,6,87,0.85))] px-4 pb-3 pt-8 font-bold text-white">
-              Những pha đập cầu là dấu ấn của các buổi tập tại Phúc Long
-            </figcaption>
+            <img src="/club-photo-1.jpg" alt="Câu lạc bộ Phúc Long Badminton tại giải mở rộng lần 1 - 2026" className="aspect-[16/10] h-full w-full object-cover" />
           </figure>
           <figure className="relative m-0 overflow-hidden rounded-2xl shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/doubles.jpg" alt="Một trận đánh đôi cầu lông" className="aspect-[16/10] h-full w-full object-cover" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(transparent,rgba(42,6,87,0.85))] px-4 pb-3 pt-8 font-bold text-white">
-              Toàn bộ 32 trận của giải đều là trận đôi
-            </figcaption>
+            <img src="/club-photo-2.jpg" alt="Khán giả câu lạc bộ Phúc Long Badminton cổ vũ bên bàn cúp" className="aspect-[16/10] h-full w-full object-cover" />
           </figure>
         </div>
       </div>
