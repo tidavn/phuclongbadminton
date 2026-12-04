@@ -1977,12 +1977,12 @@ export function CourtCard({
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="text-center text-sm font-extrabold text-violet-700">{p.team_a_name ?? '—'}</p>
                 <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'a', delta: 1 })} className="min-h-[4.6rem] w-full touch-manipulation rounded-xl bg-[#5011a0] text-3xl font-black text-white transition active:scale-[0.97] disabled:opacity-40">+1</button>
-                <button onClick={() => act('tapScore', { matchId: m.id, side: 'a', delta: -1 })} className="min-h-[3.1rem] w-full touch-manipulation rounded-xl bg-violet-100 text-xl font-bold text-violet-700 transition active:scale-[0.95]">−1</button>
+                <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'a', delta: -1 })} className="min-h-[3.1rem] w-full touch-manipulation rounded-xl bg-violet-100 text-xl font-bold text-violet-700 transition active:scale-[0.95] disabled:opacity-40">−1</button>
               </div>
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="text-center text-sm font-extrabold text-violet-700">{p.team_b_name ?? '—'}</p>
                 <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'b', delta: 1 })} className="min-h-[4.6rem] w-full touch-manipulation rounded-xl bg-[#5011a0] text-3xl font-black text-white transition active:scale-[0.97] disabled:opacity-40">+1</button>
-                <button onClick={() => act('tapScore', { matchId: m.id, side: 'b', delta: -1 })} className="min-h-[3.1rem] w-full touch-manipulation rounded-xl bg-violet-100 text-xl font-bold text-violet-700 transition active:scale-[0.95]">−1</button>
+                <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'b', delta: -1 })} className="min-h-[3.1rem] w-full touch-manipulation rounded-xl bg-violet-100 text-xl font-bold text-violet-700 transition active:scale-[0.95] disabled:opacity-40">−1</button>
               </div>
             </div>
             <button onClick={() => act('undoLastPoint', { matchId: m.id })} className="mx-auto mt-2 block min-h-11 w-full max-w-xl touch-manipulation rounded-xl bg-violet-100 text-sm font-bold text-violet-700 transition active:scale-[0.95]">Hoàn tác điểm cuối</button>
@@ -2458,12 +2458,12 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
             <div className="grid gap-2">
               <p className="text-center text-[0.78rem] font-extrabold uppercase tracking-wide text-slate-500">{p.team_a_name ?? '—'}</p>
               <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'a', delta: 1 })} className="min-h-[76px] rounded-[14px] bg-[#5011a0] text-[1.7rem] font-black text-white transition active:scale-[0.97] disabled:opacity-40">+1</button>
-              <button disabled={locked} onClick={() => act('tapScore', { matchId: m.id, side: 'a', delta: -1 })} className="min-h-14 rounded-[14px] border-[1.5px] border-violet-100 bg-white text-[1.1rem] font-extrabold text-slate-600 transition active:scale-[0.95] disabled:opacity-40">−1</button>
+              <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'a', delta: -1 })} className="min-h-14 rounded-[14px] border-[1.5px] border-violet-100 bg-white text-[1.1rem] font-extrabold text-slate-600 transition active:scale-[0.95] disabled:opacity-40">−1</button>
             </div>
             <div className="grid gap-2">
               <p className="text-center text-[0.78rem] font-extrabold uppercase tracking-wide text-slate-500">{p.team_b_name ?? '—'}</p>
               <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'b', delta: 1 })} className="min-h-[76px] rounded-[14px] bg-[#5011a0] text-[1.7rem] font-black text-white transition active:scale-[0.97] disabled:opacity-40">+1</button>
-              <button disabled={locked} onClick={() => act('tapScore', { matchId: m.id, side: 'b', delta: -1 })} className="min-h-14 rounded-[14px] border-[1.5px] border-violet-100 bg-white text-[1.1rem] font-extrabold text-slate-600 transition active:scale-[0.95] disabled:opacity-40">−1</button>
+              <button disabled={plusDis} onClick={() => act('tapScore', { matchId: m.id, side: 'b', delta: -1 })} className="min-h-14 rounded-[14px] border-[1.5px] border-violet-100 bg-white text-[1.1rem] font-extrabold text-slate-600 transition active:scale-[0.95] disabled:opacity-40">−1</button>
             </div>
           </div>
           <button disabled={locked} onClick={() => act('undoLastPoint', { matchId: m.id })} className="mt-3 w-full rounded-xl bg-violet-100 py-2.5 text-sm font-bold text-violet-700 transition active:scale-[0.95] disabled:opacity-40">
