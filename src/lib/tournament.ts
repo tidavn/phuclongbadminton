@@ -55,7 +55,7 @@ export const SEED_PLAYERS: { name: string; position: Position; teamId: number | 
   { name: 'Minh Anh', position: 'A', teamId: null },
   { name: 'Quang Khánh', position: 'A', teamId: null },
   { name: 'Hoài Sơn', position: 'B1', teamId: null },
-  { name: 'Hoàng Anh', position: 'B1', teamId: null },
+  { name: 'Duy Bubadu', position: 'B1', teamId: null },
   { name: 'Minh Tâm', position: 'B1', teamId: null },
   { name: 'Tuấn Nam', position: 'B1', teamId: null },
   { name: 'Đạt Nguyễn', position: 'B1', teamId: null },

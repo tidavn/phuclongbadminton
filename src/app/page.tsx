@@ -215,7 +215,9 @@ export default function Home() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-11 w-11 flex-none rounded-xl bg-white object-cover shadow-[0_0_0_2px_rgba(255,255,255,0.28),0_4px_12px_rgba(0,0,0,0.35)]" />
           <div className="min-w-0">
-            <p className="truncate text-base font-extrabold uppercase leading-tight tracking-wide text-white">Phúc Long Badminton</p>
+            <p className="truncate text-base font-extrabold uppercase leading-tight tracking-wide text-white">
+              Phúc Long Badminton <span className="ml-1 rounded-md bg-amber-400 px-1.5 py-0.5 align-middle text-[0.7rem] font-black text-[#451a03]">2.0</span>
+            </p>
             <p className="truncate text-xs font-medium text-[#ddd0f7]">{TOURNAMENT.name}</p>
           </div>
           {state?.db_mode === 'memory' && (
@@ -263,7 +265,7 @@ export default function Home() {
       </main>
 
       <footer className="site-footer py-4 text-center text-xs font-medium">
-        Phúc Long Badminton · {TOURNAMENT.name} · {TOURNAMENT.dateLabel} {TOURNAMENT.startLabel} · Trọng tài chính {TOURNAMENT.referee}
+        PhucLong 2.0 · Phúc Long Badminton · {TOURNAMENT.name} · {TOURNAMENT.dateLabel} {TOURNAMENT.startLabel} · Trọng tài chính {TOURNAMENT.referee}
       </footer>
 
       {toast && (

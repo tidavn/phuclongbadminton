@@ -980,6 +980,8 @@ export async function runAction(body: Record<string, unknown>): Promise<FullStat
           ownB = totalB - carried.b;
         }
       }
+      // 2.0: khong cho 21-21 — mot doi cham 21 la tran dung ngay.
+      if (ownA === 21 && ownB === 21) throw err('Không thể 21–21: một đội chạm 21 là trận dừng ngay.');
       // Tran thang khi cham 21 diem RIENG cua tran (ke ca tran 4).
       const win = isMatchWon(m.match_no, ownA, ownB);
       const started = m.started_at ?? nowISO();

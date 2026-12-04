@@ -1,6 +1,7 @@
 {
-  "name": "phuc-long-badminton",
-  "version": "0.1.0",
+  "name": "phuclongbadminton",
+  "version": "2.0.0",
+  "description": "PhucLong 2.0 — Giải Nội Bộ Phúc Long Badminton lần 2 năm 2026 (site riêng, giao diện mới)",
   "private": true,
   "scripts": {
     "dev": "next dev",
