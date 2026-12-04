@@ -772,11 +772,7 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       setSpinName(ev.player_name);
       setLastDraw({ woman: ev.woman_name, player: ev.player_name, round: ev.round, teamId: ev.team_id, eventId: ev.id });
       onDrawn?.(ev.team_id, ev.player_name);
-      // Sau khi ten dap xuong (~0.45s), cuon nhe toi the doi vua boc
-      // (chi cuon khi the nam ngoai man hinh — block: 'nearest').
-      window.setTimeout(() => {
-        document.getElementById(`team-card-${ev.team_id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 450);
+      // Khong cuon trang sau khi boc — trang o yen tai cho (yeu cau cua Nguyen 2026-12-04).
     } else {
       setSpinName(null);
     }
