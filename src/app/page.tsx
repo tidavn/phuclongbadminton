@@ -300,7 +300,7 @@ export default function Home() {
             </div>
           </div>
           <div className="mt-7 flex flex-wrap justify-between gap-2 border-t border-white/20 pt-4 text-[0.85rem] text-[#d9ccf7]">
-            <span>Phúc Long Badminton · {TOURNAMENT.name} · {TOURNAMENT.dateLabel} {TOURNAMENT.startLabel}</span>
+            <span>Phúc Long Badminton · {TOURNAMENT.name}</span>
             <span>Phúc Long Badminton · Since 2025</span>
           </div>
         </div>
