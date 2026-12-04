@@ -106,6 +106,9 @@ export default function Home() {
     if (!nav) return;
     const btn = nav.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
     if (btn) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    // Doi tab thi cuon ve dau trang: neu khong, dong dau cua muc moi
+    // nam duoi thanh tab dinh (sticky) nen bi che mat.
+    window.scrollTo(0, 0);
   }, [tab]);
   // So request dang bay (bam diem / thao tac): bo qua luot tai lai tu dong
   // 10 giay de khong de state cu (truoc khi bam) de len diem vua bam.
