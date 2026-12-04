@@ -9,8 +9,8 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "PhucLong 2.0 — Phúc Long Badminton · Giải Nội Bộ lần 2 năm 2026",
-  description: "PhucLong 2.0 — Giải Nội Bộ Phúc Long Badminton lần 2 năm 2026 — thể thức Cuộc Đua 80 Điểm. Bốc thăm, lịch thi đấu, nhập điểm và xếp hạng trực tiếp.",
+  title: "PhucLong — Phúc Long Badminton · Giải Nội Bộ lần 2 năm 2026",
+  description: "PhucLong — Giải Nội Bộ Phúc Long Badminton lần 2 năm 2026 — thể thức Cuộc Đua 80 Điểm. Bốc thăm, lịch thi đấu, nhập điểm và xếp hạng trực tiếp.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
