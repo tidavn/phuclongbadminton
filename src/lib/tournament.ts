@@ -560,6 +560,7 @@ export interface PairingState {
   team_a_name: string | null;
   team_b_name: string | null;
   winner_team_id: number | null;
+  winner_manual: boolean; // true = trong tai chot tay (hien nut "Xoa doi thang da dat")
   matches: MatchState[];
 }
 export interface DrawEvent {

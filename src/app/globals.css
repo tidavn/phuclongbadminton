@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8f7fb;
+  --background: #faf8ff;
   --foreground: #1e1b2e;
 }
 
@@ -240,3 +240,70 @@ body {
 }
 
 
+
+/* ---------- Port demo (12/2026): tab danh so, slot boc tham, buc vinh danh, so do luoi ---------- */
+.tn-num{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;border-radius:.45rem;background:#f3edfd;color:#5011a0;font-size:.75rem;font-weight:800;padding:0 .3rem}
+.tab-on .tn-num{background:rgba(255,255,255,.22);color:#fff}
+
+/* The boc tham tim (slot-stage nhu demo) */
+.slot-stage{position:relative;overflow:hidden;border-radius:18px;padding:26px 20px 22px;text-align:center;color:#fff;background:radial-gradient(120% 160% at 50% 0%,#6d28c9,#5011a0 55%,#2a0657);border:2px solid transparent}
+.slot-stage.revealed{border-color:#f5b921;box-shadow:0 0 0 4px rgba(245,185,33,.35)}
+.slot-lab{font-size:.8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b921}
+.slot-name{margin-top:8px;font-size:clamp(1.8rem,6vw,2.9rem);font-weight:900;line-height:1.15;min-height:1.15em;color:#fff}
+.slot-name.idle{color:#cdbcf3;font-size:clamp(1.15rem,3.6vw,1.5rem);font-weight:700}
+.slot-name.spinning{animation:slotflick .09s steps(2) infinite,slotshake .13s linear infinite}
+.slot-name.reveal{animation:slotpop .55s cubic-bezier(.2,1.6,.4,1);text-shadow:0 0 26px rgba(245,185,33,.75)}
+@keyframes slotflick{0%{opacity:.3}55%{opacity:1}100%{opacity:.45}}
+@keyframes slotshake{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1.5px,1px)}75%{transform:translate(1px,1.5px)}100%{transform:translate(0,0)}}
+@keyframes slotpop{0%{transform:scale(.6)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+/* Buc vinh danh 3 cot nhu demo (Nhi trai, Nhat giua cao nhat, Ba phai) */
+.podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:end;max-width:900px;margin:22px auto 0}
+@media (max-width:640px){.podium{display:flex;flex-direction:column;align-items:stretch}.podium .pod.first{order:1}.podium .pod.second{order:2}.podium .pod.third{order:3}}
+.pod{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:20px 14px 16px;text-align:center}
+.pod .medal{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+.medal.gold{background:linear-gradient(140deg,#ffd34d,#b97e04);color:#4a3200}
+.medal.silver{background:linear-gradient(140deg,#f0f0f6,#a9a9bd);color:#3c3c4c}
+.medal.bronze{background:linear-gradient(140deg,#eda76a,#b06a28);color:#46260a}
+.pod .plabel{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;color:#d9ccf7}
+.pod .pteam{font-weight:900;font-size:1.2rem;margin-top:3px;color:#fff}
+.pod.first{background:linear-gradient(170deg,rgba(245,185,33,.25),rgba(245,185,33,.08));border:2px solid #f5b921;padding-top:30px;padding-bottom:24px}
+.pod.first .pteam{color:#f5b921;font-size:1.45rem}
+.pod .members{font-size:.88rem;color:#e2d8fa;font-weight:600;margin-top:6px}
+.honors-trophy{position:relative;width:112px;height:112px;margin:0 auto;display:block;animation:bounce 1.6s ease-in-out infinite}
+.honors-trophy svg{display:block;width:104px;height:104px;margin:0 auto}
+.honors-trophy .cup-logo{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid #b97e04;padding:3px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion: reduce){.honors-trophy,.slot-name.spinning,.slot-name.reveal{animation:none}}
+
+/* So do 4 cot + cot noi nhu demo (desktop luoi, mobile xep doc + mui ten xuong) */
+.bracket-grid{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr 44px 1.12fr;align-items:stretch;margin-top:16px}
+.bk-col2{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.bk-col-h2{font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#b97e04;text-align:center}
+.bk-card2{background:#fff;border:1.5px solid #e6def5;border-radius:13px;padding:13px 15px}
+.bk-card2.is-win{border-color:#f5b921}
+.bk-card2.final{background:linear-gradient(160deg,#fff8e1,#ffedb3);border:2.5px solid #f5b921;box-shadow:0 18px 34px -16px rgba(185,126,4,.55)}
+.bk-card2 .code{font-weight:900;color:#5011a0;font-size:.86rem;letter-spacing:.04em}
+.bk-card2 .time{font-weight:700;color:#b97e04;font-size:.8rem;margin-left:6px}
+.bk-card2 .seed{font-weight:700;font-size:.98rem;margin-top:5px}
+.bk-card2 .seed small{display:block;font-weight:600;color:#55496e;font-size:.82rem}
+.bk-card2 .vsline{text-align:center;font-weight:800;color:#55496e;font-size:.76rem;letter-spacing:.1em;margin:3px 0}
+.bk-card2 .winrow{color:#b97e04}
+.win-chip{display:inline-block;background:#f5b921;color:#3a2700;font-size:.7rem;font-weight:900;border-radius:999px;padding:2px 8px;margin-left:7px;letter-spacing:.05em}
+.bk-card2 .champ{margin-top:10px;font-weight:800;color:#6b4d00;background:rgba(255,255,255,.7);border:1.5px dashed #b97e04;border-radius:9px;padding:8px 10px;text-align:center}
+.bk-conn2{display:flex;align-items:center;justify-content:center}
+.bk-conn2 svg{width:100%;height:170px;display:block}
+.bk-conn2 .arr{display:none;font-weight:900;color:#5011a0;font-size:1.3rem;padding:2px 0}
+@media (max-width:860px){.bracket-grid{grid-template-columns:1fr;gap:4px}.bk-conn2 svg{display:none}.bk-conn2 .arr{display:block}.bk-col2{justify-content:flex-start}}
+
+/* Thanh tien trinh lich: dot tron tren track + chu thich mau vong */
+.dp-dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5011a0;transform:translate(-50%,-50%)}
+.dp-dot.done{background:#f5b921;border-color:#b97e04}
+
+/* Buoc wizard tung xu nhu demo */
+.wstep{font-size:.8rem;font-weight:800;padding:7px 11px;border-radius:999px;background:#f3edfd;color:#55496e}
+.wstep.on{background:#5011a0;color:#fff}
+.wstep.done{background:#e5f8f0;color:#087a4e}
+
+/* Hang thu gon trong muc Nhap diem (tran da xong) */
+.erow-collapsed{background:#f3edfd}

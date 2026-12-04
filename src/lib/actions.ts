@@ -458,6 +458,7 @@ export async function assembleState(): Promise<FullState> {
       team_a_name: teamName(teamA),
       team_b_name: teamName(teamB),
       winner_team_id: p.winner_team_id,
+      winner_manual: p.winner_manual,
       matches: matchStates,
     };
   });
@@ -853,6 +854,21 @@ export async function runAction(body: Record<string, unknown>): Promise<FullStat
       return assembleState();
     }
 
+    case 'lockBranches': {
+      // Khoa nhanh theo chon tay: chi khoa khi dung 3 doi Nhanh 1 + 2 doi
+      // Nhanh 2 (nhu demo). Khoa xong thi setTeamBranch bi chan nhu khi
+      // chia ngau nhien; chi mo lai khi "Dat lai boc tham".
+      const state = await assembleState();
+      if (!state.draw_status.done) throw err('Bốc thăm chưa xong 15 lượt, chưa khóa nhánh được.');
+      if (state.flags.branch_locked) throw err('Đã chia nhánh rồi.');
+      const n1 = state.teams.filter((t) => t.branch === 'N1').length;
+      const n2 = state.teams.filter((t) => t.branch === 'N2').length;
+      if (n1 !== 3 || n2 !== 2) throw err(`Cần đúng 3 đội Nhánh 1 và 2 đội Nhánh 2 (hiện tại ${n1} + ${n2}).`);
+      await setMeta('branch_locked', '1');
+      for (const def of PAIRING_DEFS) await resolvePairingTeams(def.id);
+      return assembleState();
+    }
+
     case 'resetDraw': {
       // Dat lai toan bo boc tham: xoa nhat ky + diem, tra nam ve chua xep doi,
       // xoa nhanh, xoa doi thang cap, tra 32 tran ve chua dau. Xoa ca ket
@@ -1227,6 +1243,19 @@ export async function runAction(body: Record<string, unknown>): Promise<FullStat
       } else {
         throw err('Chọn dự bị hoặc nhập tên mới để thay.');
       }
+      return assembleState();
+    }
+
+    case 'promotePlayer': {
+      // Dua 1 du bi len chinh thuc (nhu demo): chi khi hang do con thieu
+      // chinh thuc (< 5) va nguoi do la du bi chua xep doi.
+      const playerId = Number(body.playerId);
+      const p = await getPlayer(playerId);
+      if (p.is_official) throw err('Vận động viên đã là chính thức.');
+      if (p.team_id) throw err('Vận động viên đang ở trong đội.');
+      const { rows } = await query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM players WHERE position=$1 AND is_official=TRUE`, [p.position]);
+      if (Number(rows[0]?.c ?? 0) >= 5) throw err('Hạng này đã đủ 5 chính thức.');
+      await query(`UPDATE players SET is_official=TRUE, updated_at=$1 WHERE id=$2`, [nowISO(), playerId]);
       return assembleState();
     }
 

@@ -2,7 +2,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isMatchWon, tieWinnerByHigherTotal, tieWinnerByTotal, TOURNAMENT, type FullState } from '@/lib/tournament';
+import { CLUB, isMatchWon, tieWinnerByHigherTotal, tieWinnerByTotal, TOURNAMENT, type FullState } from '@/lib/tournament';
 import { LOGO_DATA_URI } from '@/lib/logo';
 import Fireworks from '@/components/Fireworks';
 import {
@@ -16,13 +16,13 @@ import {
 } from '@/components/tabs';
 
 const TABS = [
-  { id: 'overview', label: 'Tổng quan' },
-  { id: 'draw', label: 'Bốc thăm' },
-  { id: 'schedule', label: 'Lịch thi đấu' },
-  { id: 'live', label: 'Live Score & Nhập điểm' },
-  { id: 'standings', label: 'Xếp hạng' },
-  { id: 'bracket', label: 'Sơ đồ' },
-  { id: 'rules', label: 'Điều lệ' },
+  { id: 'overview', num: 1, label: 'Tổng quan' },
+  { id: 'draw', num: 2, label: 'Bốc thăm' },
+  { id: 'schedule', num: 3, label: 'Lịch thi đấu' },
+  { id: 'live', num: 4, label: 'Live Score & Nhập điểm' },
+  { id: 'standings', num: 5, label: 'Xếp hạng' },
+  { id: 'bracket', num: 6, label: 'Sơ đồ' },
+  { id: 'rules', num: 7, label: 'Điều lệ' },
 ];
 
 async function fetchState(): Promise<FullState> {
@@ -208,45 +208,50 @@ export default function Home() {
     : null;
 
   return (
-    <div className="min-h-full bg-[#f8f7fb]">
+    <div className="min-h-full bg-[#faf8ff]">
       <Fireworks burstKey={fireKey} />
-      <header className="site-header sticky top-0 z-40">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2.5">
+      {/* Thanh thuong hieu rieng (nhu demo): logo 52px + ten CLB + nut YouTube trang. */}
+      <header className="bg-[linear-gradient(120deg,#4c1d95,#5b21b6_55%,#6d28d9)] text-white">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-3 px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-11 w-11 flex-none rounded-xl bg-white object-cover shadow-[0_0_0_2px_rgba(255,255,255,0.28),0_4px_12px_rgba(0,0,0,0.35)]" />
-          <div className="min-w-0">
-            <p className="truncate text-base font-extrabold uppercase leading-tight tracking-wide text-white">
-              Phúc Long Badminton <span className="ml-1 rounded-md bg-amber-400 px-1.5 py-0.5 align-middle text-[0.7rem] font-black text-[#451a03]">2.0</span>
-            </p>
-            <p className="truncate text-xs font-medium text-[#ddd0f7]">{TOURNAMENT.name}</p>
-          </div>
+          <span className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-xl bg-white p-[3px]">
+            <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-full w-full rounded-[9px] object-contain" />
+          </span>
+          <span>
+            <span className="block text-[1.05rem] font-black leading-tight tracking-wide text-white">PHÚC LONG BADMINTON</span>
+            <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#e6dbfc]">Since 2025 · Hà Nội</span>
+          </span>
+          <a href={CLUB.youtube} target="_blank" rel="noreferrer" className="ml-auto inline-flex min-h-12 items-center rounded-[10px] border border-white/35 bg-white/10 px-3.5 py-2 text-sm font-bold text-white">
+            Kênh YouTube của CLB
+          </a>
           {state?.db_mode === 'memory' && (
-            <span className="ml-auto shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">Bản chạy thử (chưa có database)</span>
+            <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">Bản chạy thử (chưa có database)</span>
           )}
         </div>
-        {/* Thanh muc: MOT hang duy nhat, keo ngang de chon — an thanh cuon;
-            muc dang chon tu truot vao giua khi chuyen tab. */}
-        <nav ref={navRef} className="mx-auto max-w-5xl overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex flex-nowrap gap-1.5 whitespace-nowrap">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                data-tab={t.id}
-                onClick={() => setTab(t.id)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold uppercase tracking-wide ${
-                  tab === t.id
-                    ? 'border-white bg-white text-[#43108a] shadow-[0_3px_10px_-4px_rgba(76,29,149,0.4)]'
-                    : 'border-white/25 bg-white/10 text-[#ece4fd]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-3 py-4 pb-16">
+      {/* Thanh tab TRANG, dinh tren cung (nhu demo): tab danh so, tab chon
+          la vien tim; can giua tren desktop >=1100px. */}
+      <div className="sticky top-0 z-40 border-b border-violet-100 bg-white/95 shadow-[0_8px_20px_-14px_rgba(42,6,87,0.45)]">
+        <nav ref={navRef} aria-label="Các mục của trang giải đấu" className="mx-auto flex max-w-[1180px] flex-nowrap gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] min-[1100px]:justify-center min-[1100px]:overflow-x-visible [&::-webkit-scrollbar]:hidden">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              data-tab={t.id}
+              onClick={() => setTab(t.id)}
+              aria-selected={tab === t.id}
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[13px] border-[1.5px] px-4 py-3 text-base font-bold ${
+                tab === t.id ? 'tab-on border-[#5011a0] bg-[#5011a0] text-white' : 'border-transparent bg-transparent text-[#55496e] hover:bg-[#f3edfd] hover:text-[#5011a0]'
+              }`}
+            >
+              <span className="tn-num">{t.num}</span>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <main className="mx-auto max-w-[1180px] px-4 py-8 pb-16">
         {loadError && !state && (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
             <p className="font-bold text-red-700">Không tải được dữ liệu giải</p>
@@ -264,8 +269,34 @@ export default function Home() {
         {tabProps && tab === 'rules' && <RulesTab />}
       </main>
 
-      <footer className="site-footer py-4 text-center text-xs font-medium">
-        PhucLong 2.0 · Phúc Long Badminton · {TOURNAMENT.name} · {TOURNAMENT.dateLabel} {TOURNAMENT.startLabel} · Trọng tài chính {TOURNAMENT.referee}
+      {/* Chan trang tim dam (nhu demo): logo 64px + mo ta CLB + link YouTube/tab. */}
+      <footer className="bg-[linear-gradient(120deg,#4c1d95,#5b21b6_55%,#6d28d9)] py-10 text-[#e6dbfc]">
+        <div className="mx-auto max-w-[1180px] px-4">
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div className="flex items-start gap-3.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="flex h-16 w-16 flex-none items-center justify-center rounded-[14px] bg-white p-1">
+                <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-full w-full rounded-[10px] object-contain" />
+              </span>
+              <span>
+                <span className="block text-[1.1rem] font-black text-white">PHÚC LONG BADMINTON</span>
+                <p className="mt-2 max-w-[460px] text-[0.95rem] leading-relaxed">
+                  Câu lạc bộ cầu lông Phúc Long — Since 2025, 5 cơ sở tại Hà Nội. Giải Nội Bộ lần 2 năm 2026 thi đấu ngày 05/12/2026, khai mạc 7h30, thi đấu 8h00, trọng tài chính Nam Kenny.
+                </p>
+              </span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <a href={CLUB.youtube} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center font-semibold text-white">YouTube: @Phuclong.badminton</a>
+              <button onClick={() => setTab('draw')} className="text-left font-semibold text-white">Bốc thăm</button>
+              <button onClick={() => setTab('schedule')} className="text-left font-semibold text-white">Lịch thi đấu</button>
+              <button onClick={() => setTab('live')} className="text-left font-semibold text-white">Live Score &amp; Nhập điểm</button>
+            </div>
+          </div>
+          <div className="mt-7 flex flex-wrap justify-between gap-2 border-t border-white/20 pt-4 text-[0.85rem] text-[#d9ccf7]">
+            <span>Phúc Long Badminton · {TOURNAMENT.name} · {TOURNAMENT.dateLabel} {TOURNAMENT.startLabel}</span>
+            <span>Phúc Long Badminton · Since 2025</span>
+          </div>
+        </div>
       </footer>
 
       {toast && (
