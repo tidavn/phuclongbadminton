@@ -13,6 +13,7 @@ import {
   StandingsTab,
   BracketTab,
   RulesTab,
+  SiteHero,
 } from '@/components/tabs';
 
 const TABS = [
@@ -229,6 +230,9 @@ export default function Home() {
           )}
         </div>
       </header>
+
+      {/* Hero nhu demo: nam TREN thanh tab, hien tren MOI tab. */}
+      <SiteHero now={now} />
 
       {/* Thanh tab TRANG, dinh tren cung (nhu demo): tab danh so, tab chon
           la vien tim; can giua tren desktop >=1100px. */}

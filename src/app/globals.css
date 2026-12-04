@@ -202,6 +202,7 @@ body {
   .hero2-in { text-align: center; margin-left: auto; margin-right: auto; }
   .hero2-in .hero2-row { justify-content: center; }
   .hero2-in .hero2-logo { margin-left: auto; margin-right: auto; }
+  .hero2-in .hero2-sub, .hero2-in .hero2-trailer { margin-left: auto; margin-right: auto; }
 }
 
 /* Vinh danh 2.0: logo rong in mo chim giua + buc phat sang theo hang. */
@@ -228,7 +229,7 @@ body {
 .sf-btn.on-gold { background: linear-gradient(120deg, #f5b921, #d97706); border-color: #d97706; color: #451a03; }
 .tl2 { position: relative; padding-left: 1.25rem; }
 .tl2::before { content: ""; position: absolute; left: 0.4rem; top: 0.5rem; bottom: 0.5rem; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #5011a0, #f5b921); }
-.tl2-dot { position: absolute; left: 0; top: 0.55rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; border: 3px solid #5011a0; }
+.tl2-dot { position: absolute; left: -1.25rem; top: 0.55rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; border: 3px solid #5011a0; }
 .mc2 { border: 1px solid #e6def5; border-top-width: 5px; border-radius: 1rem; background: #fff; padding: 0.75rem 0.9rem; box-shadow: 0 8px 20px -14px rgba(42, 6, 87, 0.35); }
 .mc2-stage-branch { border-top-color: #5011a0; }
 .mc2-stage-playoff { border-top-color: #f5b921; }
