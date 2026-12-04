@@ -185,15 +185,17 @@ body {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(640px, 135%);
-  opacity: 0.36;
+  /* Logo TRANG (logo-watermark.png da doi sang trang) tren nen tim dam:
+     tim tren tim la ly do watermark truoc day gan nhu vo hinh. */
+  width: min(720px, 150%);
+  opacity: 0.5;
   pointer-events: none;
   z-index: 0;
 }
 .hero2-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(42, 6, 87, 0.25), rgba(42, 6, 87, 0.1) 55%, rgba(42, 6, 87, 0.35));
+  background: linear-gradient(180deg, rgba(42, 6, 87, 0.12), rgba(42, 6, 87, 0.04) 55%, rgba(42, 6, 87, 0.16));
   pointer-events: none;
   z-index: 0;
 }
@@ -212,7 +214,7 @@ body {
   top: 50%;
   transform: translate(-50%, -50%);
   width: min(660px, 155%);
-  opacity: 0.38;
+  opacity: 0.45;
   pointer-events: none;
   z-index: 0;
 }
@@ -242,7 +244,26 @@ body {
 
 
 
-/* ---------- Port demo (12/2026): tab danh so, slot boc tham, buc vinh danh, so do luoi ---------- */
+/* ---------- Responsive: thich ung nhieu co dien thoai (320–768px),
+   khong chi 390px — fluid sizing + breakpoint that, khong rule cung. ---------- */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+@media (max-width: 768px) {
+  /* Nut bam du lon de bam tren dien thoai; input 16px de iOS khong tu zoom. */
+  button { min-height: 48px; }
+  input, select, textarea { min-height: 48px; font-size: 16px; }
+  /* Hero: watermark lon hon theo ti le man hinh hep de rong + chu van thay ro. */
+  .hero2-wm { width: min(680px, 175%); opacity: 0.55; }
+  .hero2-in { padding-left: 1rem; padding-right: 1rem; }
+}
+@media (max-width: 400px) {
+  /* Man hinh rat hep (320–360px): tieu de hero van 1 dong, dem nguoc 4 o 1 hang. */
+  .hero2-in { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .hero2-wm { width: min(620px, 190%); }
+}
+@media (min-width: 769px) {
+  .hero2-wm { width: min(780px, 120%); }
+}
 .tn-num{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;border-radius:.45rem;background:#f3edfd;color:#5011a0;font-size:.75rem;font-weight:800;padding:0 .3rem}
 .tab-on .tn-num{background:rgba(255,255,255,.22);color:#fff}
 

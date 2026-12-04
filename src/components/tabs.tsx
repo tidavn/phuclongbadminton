@@ -328,7 +328,7 @@ export function SiteHero({ now }: { now: number }) {
           </span>
         </div>
         {/* Tieu de 1 dong ca o 390px: co nho + khong xuong dong. */}
-        <h1 className="mt-4 whitespace-nowrap text-[clamp(1.6rem,7vw,3.4rem)] font-black uppercase leading-[1.08] text-white">
+        <h1 className="mt-4 whitespace-nowrap text-[clamp(1.35rem,6.2vw,3.4rem)] font-black uppercase leading-[1.08] text-white">
           Cuộc đua <span className="text-amber-400">80 điểm</span>
         </h1>
         <p className="hero2-sub mt-2.5 max-w-[620px] text-[clamp(1.02rem,2vw,1.18rem)] font-medium leading-relaxed text-[#e9e1fb]">
@@ -344,7 +344,7 @@ export function SiteHero({ now }: { now: number }) {
         {diffMs == null ? (
           <div className="hero2-row mt-6 flex flex-wrap gap-2" role="timer" aria-label="Đếm ngược tới giờ khai mạc">
             {['Ngày', 'Giờ', 'Phút', 'Giây'].map((l) => (
-              <div key={l} className="min-w-[72px] max-w-[110px] flex-1 rounded-[13px] border border-white/25 bg-white/10 px-2 py-2.5 text-center">
+              <div key={l} className="min-w-[64px] flex-1 rounded-[13px] border border-white/25 bg-white/10 px-2 py-2.5 text-center">
                 <p className="text-[1.7rem] font-extrabold leading-none text-white tabular-nums">– –</p>
                 <p className="mt-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-amber-400">{l}</p>
               </div>
@@ -358,7 +358,7 @@ export function SiteHero({ now }: { now: number }) {
               [cd!.m, 'Phút'],
               [cd!.s, 'Giây'],
             ].map(([n, l]) => (
-              <div key={l as string} className="min-w-[72px] max-w-[110px] flex-1 rounded-[13px] border border-white/25 bg-white/10 px-2 py-2.5 text-center">
+              <div key={l as string} className="min-w-[64px] flex-1 rounded-[13px] border border-white/25 bg-white/10 px-2 py-2.5 text-center">
                 <p className="text-[1.7rem] font-extrabold leading-none text-white tabular-nums">{String(n).padStart(2, '0')}</p>
                 <p className="mt-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-amber-400">{l}</p>
               </div>
@@ -1749,7 +1749,6 @@ export function CourtCard({
   const tossRecvName = m.toss ? (m.toss.serveTeam === p.team_a_id ? p.team_b_name : p.team_a_name) : null;
   const tossOtherId = m.toss ? (m.toss.winnerTeam === p.team_a_id ? p.team_b_id : p.team_a_id) : null;
   const finishedSiblings = p.matches.filter((x) => x.match_no !== m.match_no && x.status === 'finished');
-  const ownScoreText = (x: MatchState) => (x.match_no === 4 ? `${x.own_a ?? 0}–${x.own_b ?? 0}` : `${x.score_a ?? 0}–${x.score_b ?? 0}`);
   return (
     <Card id={`court-card-${court}`} className={m.status === 'live' ? 'border-amber-400' : ''}>
       {/* Header nhu demo: "San 1 · N1-01 · Tran 1 · 08:00" + chip trang thai */}
@@ -1901,20 +1900,30 @@ export function CourtCard({
       {finishedSiblings.length > 0 && (
         <div className="mt-3 grid gap-2">
           <p className="font-extrabold text-[#2a0657]">Các trận đã xong của lượt {p.id}</p>
-          {finishedSiblings.map((x) => (
-            <div key={x.id} className="rounded-[11px] border border-violet-100 px-3 py-2.5 font-semibold">
-              <b>Trận {x.match_no}</b> · {x.pair_a ?? '—'} vs {x.pair_b ?? '—'} · <span className="font-black tabular-nums">{ownScoreText(x)}</span>{' '}
-              <button onClick={() => setReviewOpen((r) => ({ ...r, [x.id]: !r[x.id] }))} className="ml-1 rounded-lg bg-violet-100 px-2 py-1 text-xs font-bold text-violet-700">
-                {reviewOpen[x.id] ? 'Đóng' : 'Xem lại'}
-              </button>
-              {reviewOpen[x.id] && (
-                <p className="mt-1.5 text-slate-500">
-                  Bắt đầu thực tế {fmtTimeVN(x.started_at)} · Thời lượng thực tế {x.duration_seconds != null ? fmtClock(x.duration_seconds) : '—'}
-                  {x.toss ? ` · Tung xu: Đội ${x.toss.winnerTeam} thắng, giao cầu đầu ${x.toss.firstServer}, nhận giao đầu ${x.toss.firstReceiver}` : ' · Không ghi tung xu'}
-                </p>
-              )}
-            </div>
-          ))}
+          {finishedSiblings.map((x) => {
+            const xWin = (x.own_a ?? 0) > (x.own_b ?? 0) ? 'a' : 'b';
+            const xWinScore = xWin === 'a' ? (x.own_a ?? 0) : (x.own_b ?? 0);
+            const xLoseScore = xWin === 'a' ? (x.own_b ?? 0) : (x.own_a ?? 0);
+            const xWinTeam = xWin === 'a' ? p.team_a_name : p.team_b_name;
+            return (
+              <div key={x.id} className="rounded-[11px] border border-violet-100 px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <p className="min-w-0 flex-1 truncate text-[0.95rem] font-semibold">
+                    Trận {x.match_no} — {xWinTeam ?? '—'} thắng {xWinScore}–{xLoseScore}
+                  </p>
+                  <button onClick={() => setReviewOpen((r) => ({ ...r, [x.id]: !r[x.id] }))} className="shrink-0 rounded-lg bg-violet-100 px-2 py-1 text-xs font-bold text-violet-700">
+                    {reviewOpen[x.id] ? 'Đóng' : 'Xem lại'}
+                  </button>
+                </div>
+                {reviewOpen[x.id] && (
+                  <p className="mt-1.5 text-slate-500">
+                    Bắt đầu thực tế {fmtTimeVN(x.started_at)} · Thời lượng thực tế {x.duration_seconds != null ? fmtClock(x.duration_seconds) : '—'}
+                    {x.toss ? ` · Tung xu: Đội ${x.toss.winnerTeam} thắng, giao cầu đầu ${x.toss.firstServer}, nhận giao đầu ${x.toss.firstReceiver}` : ' · Không ghi tung xu'}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
       <p className="mt-3 text-xs text-slate-500">Nhập điểm tay ở mục “Nhập điểm (đầy đủ 8 lượt đấu)” bên dưới.</p>
@@ -2232,24 +2241,47 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
   const winnerSide = ownA > ownB ? 'a' : 'b';
   const winnerPair = winnerSide === 'a' ? m.pair_a : m.pair_b;
   const winnerTeamName = winnerSide === 'a' ? p.team_a_name : p.team_b_name;
+  // The da xong THU GON: CHI 1 dong tom tat gon + nut mo lai — khong
+  // hien lai header dai + hop tom tat dai nhu truoc (1 tran chiem ca man hinh).
+  if (!open && m.status === 'finished') {
+    const winScore = winnerSide === 'a' ? ownA : ownB;
+    const loseScore = winnerSide === 'a' ? ownB : ownA;
+    return (
+      <div className="rounded-xl border border-violet-100 px-3 py-2.5">
+        <p className="text-[0.95rem] font-bold text-[#2a0657] max-[400px]:text-[0.88rem]">
+          {p.id} · Trận {m.match_no} — {winnerTeamName ?? winnerPair ?? '—'} thắng {winScore}–{loseScore}
+        </p>
+        <div className="mt-1.5 flex justify-end">
+          <button onClick={onToggle} className="shrink-0 rounded-lg bg-violet-100 px-2.5 py-1.5 text-xs font-bold text-violet-700">
+            Mở lại để sửa
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={`rounded-xl border border-violet-100 px-4 py-3 ${!open ? 'erow-collapsed' : ''}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="min-w-0 flex-1 font-bold">
-          <b>{p.id} · Trận {m.match_no}</b> · {m.pair_a ?? 'Chưa xếp đội'} vs {m.pair_b ?? 'Chưa xếp đội'}
-          <small className="block font-medium text-slate-500">{matchContentLabel(m.match_no)} · Sân {m.court} · {fmtTimeVN(m.projected_start)}{m.status === 'scheduled' ? ' (dự kiến)' : m.status === 'live' ? ` (bắt đầu thực tế ${fmtTimeVN(m.started_at)})` : m.duration_seconds != null ? ` (thực tế · ${fmtClock(m.duration_seconds)})` : ''}</small>
+      {/* Header gon: 1 dong tieu de + ti so + badge + nut; cap doi moi cap
+          1 dong (truncate), khong xep tung tu xuong dong; meta 1 dong. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="shrink-0 whitespace-nowrap font-bold text-[#2a0657]">
+          {p.id} · Trận {m.match_no}
         </span>
-        <span className="text-[1.3rem] font-black tabular-nums text-[#2e1065]"><ScoreLine m={m} /></span>
-        <StatusBadge status={m.status} />
-        <button onClick={onToggle} className="flex-none rounded-lg bg-violet-100 px-2.5 py-1.5 text-xs font-bold text-violet-700">
-          {open ? 'Thu gọn thẻ này' : 'Mở lại để sửa'}
+        <span className="shrink-0 text-[1.3rem] font-black tabular-nums text-[#2e1065]"><ScoreLine m={m} /></span>
+        <span className="ml-auto shrink-0"><StatusBadge status={m.status} /></span>
+        <button onClick={onToggle} className="shrink-0 rounded-lg bg-violet-100 px-2.5 py-1.5 text-xs font-bold text-violet-700">
+          {open ? 'Thu gọn' : 'Mở lại để sửa'}
         </button>
       </div>
-      {!open && m.status === 'finished' && (
-        <p className="mt-2.5 rounded-[10px] border border-violet-200 bg-white px-3 py-2.5 font-bold text-[#2a0657]">
-          Đã nhập xong · {p.id} · Trận {m.match_no} ({matchContentLabel(m.match_no)}) · Tỉ số <b>{ownA} – {ownB}</b> · Thắng trận: <b>{winnerTeamName}</b> — {winnerPair}
-        </p>
-      )}
+      <p className="mt-1 truncate text-[0.92rem] font-semibold text-[#1d1430]" title={`${m.pair_a ?? 'Chưa xếp đội'} vs ${m.pair_b ?? 'Chưa xếp đội'}`}>
+        {m.pair_a ?? 'Chưa xếp đội'}
+      </p>
+      <p className="truncate text-[0.92rem] font-semibold text-[#1d1430]" title={`${m.pair_a ?? 'Chưa xếp đội'} vs ${m.pair_b ?? 'Chưa xếp đội'}`}>
+        <span className="font-bold text-slate-400">vs&nbsp;</span>{m.pair_b ?? 'Chưa xếp đội'}
+      </p>
+      <p className="mt-0.5 truncate text-[0.85rem] font-medium text-slate-500">
+        {matchContentLabel(m.match_no)} · Sân {m.court} · {fmtTimeVN(m.projected_start)}{m.status === 'scheduled' ? ' (dự kiến)' : m.status === 'live' ? ` (bắt đầu thực tế ${fmtTimeVN(m.started_at)})` : m.duration_seconds != null ? ` (thực tế · ${fmtClock(m.duration_seconds)})` : ''}
+      </p>
       {open && m.match_no === 4 && (
         <div className="mt-1.5">
           <span className="inline-block rounded-full bg-[#5011a0] px-2.5 py-0.5 text-[0.76rem] font-extrabold text-white">Tổng {m.score_a ?? 0}–{m.score_b ?? 0}</span>
@@ -2287,7 +2319,9 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
       )}
       {open && m.status !== 'scheduled' && (
         <>
-          <p className="mt-1 text-sm font-bold text-[#2e1065]">{compLabel} · Sân {m.court}</p>
+          {m.match_no === 4 && (
+            <p className="mt-1 text-sm font-bold text-[#2e1065]">{compLabel} · Sân {m.court}</p>
+          )}
           {m.match_no === 4 && !predecessorsDone(p, m) && (
             <p className="mt-1 text-xs text-slate-500">Bấm điểm trận 4 (+1/−1) chỉ mở khi 3 trận đầu đã kết thúc. Nhập điểm tay thì nhập được ngay, không cần chờ.</p>
           )}
