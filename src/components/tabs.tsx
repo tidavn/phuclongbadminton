@@ -10,6 +10,7 @@ import {
   buildFlatSchedule,
   computePrizes,
   match4OwnFromInput,
+  match4ExtensionPossible,
   match4WouldExtend,
   thirdPlaceNote,
   fmtClock,
@@ -1260,10 +1261,10 @@ export function ScheduleTab({ state, now }: TabProps) {
   );
   const schedHeader = (
     <div>
-      <span className="mb-3 inline-block rounded-full bg-violet-100 px-3 py-1.5 text-[0.74rem] font-extrabold uppercase tracking-[0.12em] text-[#5011a0]">Lịch thi đấu · Phương án timeline</span>
+      <span className="mb-3 inline-block rounded-full bg-violet-100 px-3 py-1.5 text-[0.74rem] font-extrabold uppercase tracking-[0.12em] text-[#5011a0]">Lịch thi đấu</span>
       <h2 className="text-[clamp(1.5rem,3.4vw,2.15rem)] font-black leading-tight text-[#2a0657]">32 trận theo dòng thời gian · 8 lượt đấu · 2 sân</h2>
       <p className="mt-2.5 text-[1.02rem] text-[#55496e]">
-        Phương án thiết kế khác bản live: các trận xếp dọc theo mốc giờ trong ngày, màu riêng theo từng vòng, lọc nhanh theo vòng ở đầu tab. Lịch chỉ hiện sau khi bốc đủ 15/15 và đã chia nhánh. Giờ là giờ dự kiến; giờ thật của ngày 05/12 sẽ làm mốc dịch lịch cho các trận sau.
+        Các trận xếp dọc theo mốc giờ trong ngày, màu riêng theo từng vòng, lọc nhanh theo vòng ở đầu tab. Lịch chỉ hiện sau khi bốc đủ 15/15 và đã chia nhánh. Giờ là giờ dự kiến; giờ thật của ngày 05/12 sẽ làm mốc dịch lịch cho các trận sau.
       </p>
     </div>
   );
@@ -2235,7 +2236,7 @@ function ManualEntryRow({ m, act, notify, disabled }: { m: MatchState; act: TabP
     if (a === 21 && b === 21) {
       if (m.match_no === 4) {
         const { ownA, ownB } = match4OwnFromInput(a, b, m.carried_a, m.carried_b);
-        if (m.extended_25 || match4WouldExtend(m.carried_a, m.carried_b, ownA, ownB)) {
+        if (m.extended_25 || match4WouldExtend(m.carried_a, m.carried_b, ownA, ownB) || match4ExtensionPossible(m.carried_a, m.carried_b, ownA, ownB)) {
           const s = await act('setContentScore', { matchId: m.id, scoreA: a, scoreB: b });
           if (s) notify('Đã lưu điểm tay.');
           return;

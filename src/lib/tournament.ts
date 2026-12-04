@@ -217,6 +217,37 @@ export function match4WouldExtend(carriedA: number, carriedB: number, ownA: numb
   return false;
 }
 
+// Nhap tay 1 lan diem CUOI tran 4: khong biet thu tu ghi diem, chi biet
+// diem cuoi — nen khong the dung match4WouldExtend (chi dung luc 1 ben
+// VUA cham 21). CHI DUNG khi diem nhap CHUNG TO tran da vuot qua 21
+// (diem rieng vuot 21, hoac ca 2 ben deu o 21): luc do mo rong chac chan
+// da kich hoat neu ton tai lich su hop le ma tong HOA dung luc 1 ben
+// cham 21. Khong dung cho diem ket thuc dung o 21 (vd. 21-19): trong
+// tai dang bao tran da dung o 21, khong duoc suy dien mo rong tu mot
+// lich su "co the" khac.
+// cham 21 TRUOC, voi diem rieng cua ben kia luc do = 21 + goc(L) -
+// goc(T) nam trong [0, 20] (ben kia chua cham 21 truoc), khong vuot
+// diem rieng cuoi cua ben kia (diem chi tang), ben L phai thuc su cham
+// 21 (diem cuoi cua L >= 21 — vd. goc 63-49, nhap 25-10: ben B chi o
+// 10 cuoi, khong the tung cham 21, nen khong co luc hoa), va goc(L) +
+// 21 < 80 (chua ben nao khoa 80 truoc). Dung cho nhap tay; duong bam
+// +1 van dung match4WouldExtend (biet chinh xac thu tu).
+export function match4ExtensionPossible(carriedA: number, carriedB: number, ownA: number, ownB: number): boolean {
+  const cases: { carriedL: number; carriedT: number; leaderOwn: number; trailerOwn: number }[] = [
+    { carriedL: carriedA, carriedT: carriedB, leaderOwn: ownA, trailerOwn: ownB },
+    { carriedL: carriedB, carriedT: carriedA, leaderOwn: ownB, trailerOwn: ownA },
+  ];
+  for (const c of cases) {
+    if (c.leaderOwn < 21) continue;
+    if (c.carriedL + 21 >= 80) continue;
+    const trailerOwnAt21 = 21 + c.carriedL - c.carriedT;
+    if (trailerOwnAt21 < 0 || trailerOwnAt21 > 20) continue;
+    if (c.trailerOwn < trailerOwnAt21) continue;
+    return true;
+  }
+  return false;
+}
+
 export function isMatchWon(
   matchNo: number,
   scoreA: number,

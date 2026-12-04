@@ -12,6 +12,7 @@ import {
   DRAW_ADMIN_ACTIONS,
   isMatchWon,
   match4OwnFromInput,
+  match4ExtensionPossible,
   match4WouldExtend,
   tieWinnerByHigherTotal,
   tieWinnerByTotal,
@@ -1060,11 +1061,27 @@ export async function runAction(body: Record<string, unknown>): Promise<FullStat
       // 2.0: khong cho 21-21 — mot doi cham 21 la tran dung ngay. Rieng
       // tran 4 dang mo rong toi 25 thi 21-21 la diem giua chung, duoc
       // phep. Co mo rong: da ghi truoc do, hoac vua kich hoat (tong hoa
-      // dung luc 1 ben cham 21 trong lan nhap nay), hoac diem rieng da
-      // vuot 21 (tran dang dau o moc 25).
+      // dung luc 1 ben cham 21 trong lan nhap nay — xet chinh xac neu
+      // diem vua cham 21, hoac "co the da hoa" neu diem NHAP CHUNG TO
+      // tran da vuot qua 21: diem rieng vuot 21, hoac ca 2 ben deu o 21).
+      // Rieng diem ket thuc dung o 21 (vd. 21-19) thi trong tai dang
+      // bao tran da dung o 21 — khong dung "co the da hoa" de keo dai
+      // (vd. goc 52-60, nhap 21-19: tong co the hoa neu B cham 21 luc
+      // A o 13, nhung cung co the A cham 21 luc B da o 19 va tran dung
+      // ngay — phai hieu la tran dung o 21, doi tong cao hon thang).
+      const over21 = Math.max(ownA, ownB) > 21;
+      const both21 = ownA === 21 && ownB === 21;
       const extended =
         m.match_no === 4 &&
-        (m.extended_25 === true || match4WouldExtend(carried.a, carried.b, ownA, ownB) || Math.max(ownA, ownB) > 21);
+        (m.extended_25 === true ||
+          match4WouldExtend(carried.a, carried.b, ownA, ownB) ||
+          ((over21 || both21) && match4ExtensionPossible(carried.a, carried.b, ownA, ownB)));
+      // Tran 4 chi duoc vuot 21 khi dang mo rong (tong hoa o 21). Neu
+      // khong mo rong ma nhap 22-25 thi sai — tu choi chu khong tu hieu
+      // la mo rong (truoc day cu vuot 21 la chap nhan, sai).
+      if (m.match_no === 4 && Math.max(ownA, ownB) > 21 && !extended) {
+        throw err('Điểm riêng trận 4 chỉ được vượt 21 khi tổng 2 đội hòa lúc một bên chạm 21 (trận đấu tới 25). Trận này tổng không hòa nên dừng ở 21.');
+      }
       if (ownA === 21 && ownB === 21 && !extended) throw err('Không thể 21–21: một đội chạm 21 là trận dừng ngay.');
       if (extended && m.extended_25 !== true) {
         await query(`UPDATE matches SET extended_25=TRUE WHERE id=$1`, [matchId]);
