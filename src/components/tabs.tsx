@@ -259,7 +259,7 @@ export function HonorsSection({ state }: { state: FullState }) {
             <img className="cup-logo" src={LOGO_DATA_URI} alt="" />
           </span>
         </div>
-        <h3 className="mt-2 text-2xl font-black text-white">VINH DANH — GIẢI ĐẤU ĐÃ KẾT THÚC</h3>
+        <h3 className="mt-2 text-2xl font-black text-white">VINH DANH</h3>
         <p className="font-bold text-[#e2d8fa]">Giải Nội Bộ Phúc Long Badminton lần 2 · 2026</p>
         <div className="podium">
           {pod(prizes.runnerUp, '2', 'second', 'silver', 'pod-glow-silver', 'Giải Nhì')}
