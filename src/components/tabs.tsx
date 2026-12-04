@@ -764,11 +764,14 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
     setSpinning(false);
   };
 
-  // Boc lai 1 luot nhu demo: doi luot boc cuoi cung voi luot truoc do
-  // cung vong (ca giai chi dung 1 lan, chi khi chua co tran nao bat dau).
-  // Moi lan bam deu hoi ma PIN quan tri (khong nho phien) — ma dung thi
-  // moi boc lai, sai ma thi bi chan. Server kiem tra lai ma o API.
-  const [pinTarget, setPinTarget] = useState<{ id: number; label: string } | null>(null);
+  // Moi lan bam "Boc lai 1 luot", "Doi cho 2 VDV" hay "Dat lai boc
+  // tham" deu hoi ma PIN quan tri (khong nho phien) — ma dung thi moi
+  // lam, sai ma thi bi chan. Server kiem tra lai ma o API.
+  type PinTarget =
+    | { kind: 'redraw'; id: number; label: string }
+    | { kind: 'reset' }
+    | { kind: 'swap'; aId: number; bId: number; label: string };
+  const [pinTarget, setPinTarget] = useState<PinTarget | null>(null);
   const [pinValue, setPinValue] = useState('');
   const doRedraw = () => {
     const evs = state.draw_events;
@@ -783,6 +786,7 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       return;
     }
     setPinTarget({
+      kind: 'redraw',
       id: prev.id,
       label: `Lượt ${prev.turn} vòng ${prev.round} (${prev.woman_name} bốc được ${prev.player_name})`,
     });
@@ -794,9 +798,32 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       notify('Nhập mã quản trị.', true);
       return;
     }
-    const s = await act('redrawDraw', { eventId: pinTarget.id, adminPin: pinValue.trim() });
+    const pin = pinValue.trim();
+    let s: FullState | null = null;
+    if (pinTarget.kind === 'redraw') {
+      s = await act('redrawDraw', { eventId: pinTarget.id, adminPin: pin });
+      if (s) notify('Đã bốc lại lượt này.');
+    } else if (pinTarget.kind === 'reset') {
+      s = await act('resetDraw', { adminPin: pin });
+      if (s) {
+        if (spinTimer.current) {
+          clearInterval(spinTimer.current);
+          spinTimer.current = null;
+        }
+        setSpinning(false);
+        setSpinName(null);
+        setLastDraw(null);
+        notify('Đã đặt lại bốc thăm — sẵn sàng bốc lại từ đầu.');
+      }
+    } else {
+      s = await act('swapPlayers', { playerAId: pinTarget.aId, playerBId: pinTarget.bId, adminPin: pin });
+      if (s) {
+        setSwapA('');
+        setSwapB('');
+        notify('Đã đổi chỗ 2 vận động viên.');
+      }
+    }
     if (s) {
-      notify('Đã bốc lại lượt này.');
       setPinTarget(null);
       setPinValue('');
     } else {
@@ -804,18 +831,30 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       setPinValue('');
     }
   };
+  // Noi dung hop PIN tuy theo hanh dong dang xin ma.
+  const pinCopy =
+    pinTarget?.kind === 'reset'
+      ? { title: 'Đặt lại toàn bộ bốc thăm? Toàn bộ bốc thăm, đội, nhánh, tỉ số sẽ bị xóa về sạch 0/15.', confirm: 'Xác nhận đặt lại' }
+      : pinTarget?.kind === 'swap'
+        ? { title: `Đổi chỗ 2 VĐV? ${pinTarget.label}`, confirm: 'Xác nhận đổi chỗ' }
+        : pinTarget
+          ? { title: `Bốc lại lượt này? ${pinTarget.label} sẽ đổi vận động viên với lượt cuối cùng cùng vòng. Chỉ dùng được 1 lần trong cả giải.`, confirm: 'Xác nhận bốc lại' }
+          : null;
 
   const doSwap = async () => {
     if (!swapA || !swapB) {
       notify('Chọn đủ 2 vận động viên để đổi chỗ.', true);
       return;
     }
-    const s = await act('swapPlayers', { playerAId: Number(swapA), playerBId: Number(swapB) });
-    if (s) {
-      notify('Đã đổi chỗ 2 vận động viên.');
-      setSwapA('');
-      setSwapB('');
-    }
+    const a = state.players.find((p) => p.id === Number(swapA));
+    const b = state.players.find((p) => p.id === Number(swapB));
+    setPinTarget({
+      kind: 'swap',
+      aId: Number(swapA),
+      bId: Number(swapB),
+      label: `${a?.name ?? ''} (Đội ${a?.team_id ?? '?'}) ↔ ${b?.name ?? ''} (Đội ${b?.team_id ?? '?'})`,
+    });
+    setPinValue('');
   };
 
   const assignedMen = state.players.filter((p) => p.position !== 'Nu' && p.team_id);
@@ -908,28 +947,18 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
         <TwoClickButton
           label="Đặt lại bốc thăm"
           confirmLabel="Bấm lại để XÁC NHẬN đặt lại toàn bộ"
-          onConfirm={async () => {
-            const s = await act('resetDraw');
-            if (s) {
-              if (spinTimer.current) {
-                clearInterval(spinTimer.current);
-                spinTimer.current = null;
-              }
-              setSpinning(false);
-              setSpinName(null);
-              setLastDraw(null);
-              notify('Đã đặt lại bốc thăm — sẵn sàng bốc lại từ đầu.');
-            }
+          onConfirm={() => {
+            setPinTarget({ kind: 'reset' });
+            setPinValue('');
           }}
           className="rounded-[14px] border-[1.5px] border-red-300 bg-white px-5 py-3 text-base font-extrabold text-red-600"
         />
       </div>
-      {/* Hop nhap ma PIN khi bam "Boc lai 1 luot" — moi lan bam deu hoi lai. */}
-      {pinTarget && (
+      {/* Hop nhap ma PIN khi bam "Boc lai 1 luot", "Doi cho 2 VDV" hay
+          "Dat lai boc tham" — moi lan bam deu hoi lai. */}
+      {pinTarget && pinCopy && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5">
-          <p className="font-bold text-amber-900">
-            Bốc lại lượt này? {pinTarget.label} sẽ đổi vận động viên với lượt cuối cùng cùng vòng. Chỉ dùng được 1 lần trong cả giải.
-          </p>
+          <p className="font-bold text-amber-900">{pinCopy.title}</p>
           <p className="mt-1 text-sm font-semibold text-amber-800">Nhập mã quản trị để xác nhận:</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             <input
@@ -945,7 +974,7 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
               className="w-[170px] rounded-[11px] border-[1.5px] border-amber-300 bg-white px-3 py-2.5 font-bold"
             />
             <button onClick={submitPin} className="rounded-[12px] bg-[#5011a0] px-4 py-2.5 font-extrabold text-white">
-              Xác nhận bốc lại
+              {pinCopy.confirm}
             </button>
             <button
               onClick={() => {
@@ -960,7 +989,7 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
         </div>
       )}
       {anyMatchStarted && <p className="rounded-[13px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-base font-semibold text-amber-800">Đã có trận đấu bắt đầu nên “Bốc lại 1 lượt” và “Đổi chỗ 2 VĐV” đã bị chặn, đúng như bản live.</p>}
-      <p className="font-semibold text-slate-500">“Đặt lại bốc thăm” xóa toàn bộ bốc thăm, đội, nhánh, tỉ số, tung xu và trạng thái trọng tài về sạch 0/15.</p>
+      <p className="font-semibold text-slate-500">“Đặt lại bốc thăm” xóa toàn bộ bốc thăm, đội, nhánh, tỉ số, tung xu và trạng thái trọng tài về sạch 0/15. “Bốc lại 1 lượt”, “Đổi chỗ 2 VĐV” và “Đặt lại bốc thăm” đều cần nhập mã quản trị.</p>
 
       {/* (2) Xep nhanh dau — ngay duoi the boc tham */}
       <Card id="branch-panel">

@@ -47,10 +47,12 @@ function pinMatches(input: string, expected: string): boolean {
   return diff === 0;
 }
 
-// Khoa boc lai: nut "Boc lai 1 luot" (redrawDraw) moi lan bam deu phai
-// kem ma PIN quan tri (bien moi truong DRAW_ADMIN_PIN). Thieu bien moi
-// truong thi KHOA (fail closed), khong bao gio mo. Chi hanh dong nay
-// bi khoa — cac nut boc tham khac giu nguyen nhu cu.
+// Khoa boc lai: cac hanh dong lam lai boc tham ("Boc lai 1 luot"
+// redrawDraw, "Dat lai boc tham" resetDraw, "Doi cho 2 VDV" swapPlayers)
+// moi lan bam deu phai kem ma PIN quan tri (bien moi truong
+// DRAW_ADMIN_PIN). Thieu bien moi truong thi KHOA (fail closed), khong
+// bao gio mo. Chi cac hanh dong nay bi khoa — boc tham cac luot thuong
+// (drawNext), chia nhanh va Live Score giu nguyen nhu cu.
 export function requireDrawAdmin(body: Record<string, unknown>): void {
   const pin = process.env.DRAW_ADMIN_PIN;
   if (!pin) {
@@ -642,7 +644,7 @@ function finishMatchFields(m: DbMatch): { ended: string; dur: number | null } {
 export async function runAction(body: Record<string, unknown>): Promise<FullState> {
   await seedIfEmpty();
   const action = String(body.action ?? '');
-  // Khoa boc lai: action redrawDraw phai kem ma PIN.
+  // Khoa boc lai: cac action trong DRAW_ADMIN_ACTIONS phai kem ma PIN.
   if (DRAW_ADMIN_ACTIONS.includes(action)) requireDrawAdmin(body);
 
   switch (action) {

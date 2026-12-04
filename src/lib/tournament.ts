@@ -14,7 +14,7 @@ export const POSITION_LABEL: Record<Position, string> = {
 // (redrawDraw) moi lan bam deu hoi ma — cac nut boc tham khac giu
 // nguyen nhu cu. PIN o bien moi truong DRAW_ADMIN_PIN phia server,
 // khong co trong repo. Danh sach nay dung chung cho server (chan).
-export const DRAW_ADMIN_ACTIONS: string[] = ['redrawDraw'];
+export const DRAW_ADMIN_ACTIONS: string[] = ['redrawDraw', 'resetDraw', 'swapPlayers'];
 
 export const TOURNAMENT = {
   name: 'Giải nội bộ Phúc Long Badminton lần 2 năm 2026',
