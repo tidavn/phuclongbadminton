@@ -108,8 +108,15 @@ export default function Home() {
   const [fireKey, setFireKey] = useState(0);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Thanh muc keo ngang: truot muc dang chon vao giua moi khi chuyen tab.
+  // Chi chay khi NGUOI DUNG bam doi tab — khong chay luc moi mo trang
+  // (luc mount, scrollIntoView o day keo trang xuong, cat mat header).
   const navRef = useRef<HTMLElement | null>(null);
+  const navMounted = useRef(false);
   useEffect(() => {
+    if (!navMounted.current) {
+      navMounted.current = true;
+      return;
+    }
     const nav = navRef.current;
     if (!nav) return;
     const btn = nav.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
@@ -223,14 +230,11 @@ export default function Home() {
   return (
     <div className="min-h-full bg-[#faf8ff]">
       <Fireworks burstKey={fireKey} />
-      {/* Thanh thuong hieu rieng (nhu demo): logo 52px + ten CLB. */}
+      {/* Thanh thuong hieu rieng (nhu demo): chi chu, can giua — logo lon
+          da co o hero ben duoi. */}
       <header className="bg-[linear-gradient(120deg,#4c1d95,#5b21b6_55%,#6d28d9)] text-white">
-        <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-center gap-3 px-4 py-3 text-center sm:flex-row sm:flex-wrap">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <span className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-xl bg-white p-[3px]">
-            <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-full w-full rounded-[9px] object-contain" />
-          </span>
-          <span className="text-center sm:text-left">
+        <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-center px-4 py-3 text-center">
+          <span className="text-center">
             <span className="block text-[1.05rem] font-black leading-tight tracking-wide text-white">PHÚC LONG BADMINTON</span>
             <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#e6dbfc]">Since 2025 · Hà Nội</span>
           </span>
