@@ -183,12 +183,27 @@ body {
 .hero2-wm {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 30%;
   transform: translate(-50%, -50%);
-  /* Logo TRANG (logo-watermark.png da doi sang trang) tren nen tim dam:
-     tim tren tim la ly do watermark truoc day gan nhu vo hinh. */
-  width: min(720px, 150%);
-  opacity: 0.5;
+  /* Logo TIM DAM (logo-watermark-purple.png, rong #20095a): rong cung mau
+     nen (#5011a0) la ly do watermark truoc day hoa vao nen — phai dam
+     hon nen that nhieu + quang sang sau lung moi doc ro hinh rong.
+     Rong phai vua trong man hinh dien thoai (460px o 390px) de dau rong
+     va cau long khong bi cat mat hai ben. */
+  width: min(860px, 200%);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Quang sang trang mo sau watermark de rong tim noi ro tren nen tim. */
+.hero2-glow {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  width: min(920px, 230%);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.09) 55%, transparent 75%);
   pointer-events: none;
   z-index: 0;
 }
@@ -252,17 +267,19 @@ html, body { overflow-x: clip; }
   /* Nut bam du lon de bam tren dien thoai; input 16px de iOS khong tu zoom. */
   button { min-height: 48px; }
   input, select, textarea { min-height: 48px; font-size: 16px; }
-  /* Hero: watermark lon hon theo ti le man hinh hep de rong + chu van thay ro. */
-  .hero2-wm { width: min(680px, 175%); opacity: 0.55; }
+  /* Hero: watermark vua man hinh hep de dau rong + cau long khong bi cat. */
+  .hero2-wm { width: min(560px, 145%); opacity: 0.8; }
+  .hero2-glow { width: min(720px, 200%); }
   .hero2-in { padding-left: 1rem; padding-right: 1rem; }
 }
 @media (max-width: 400px) {
   /* Man hinh rat hep (320–360px): tieu de hero van 1 dong, dem nguoc 4 o 1 hang. */
   .hero2-in { padding-left: 0.75rem; padding-right: 0.75rem; }
-  .hero2-wm { width: min(620px, 190%); }
+  .hero2-wm { width: min(460px, 118%); }
 }
 @media (min-width: 769px) {
-  .hero2-wm { width: min(780px, 120%); }
+  .hero2-wm { width: min(900px, 130%); }
+  .hero2-glow { width: min(960px, 140%); }
 }
 .tn-num{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;border-radius:.45rem;background:#f3edfd;color:#5011a0;font-size:.75rem;font-weight:800;padding:0 .3rem}
 .tab-on .tn-num{background:rgba(255,255,255,.22);color:#fff}

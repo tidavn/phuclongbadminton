@@ -216,16 +216,16 @@ export default function Home() {
       <Fireworks burstKey={fireKey} />
       {/* Thanh thuong hieu rieng (nhu demo): logo 52px + ten CLB + nut YouTube trang. */}
       <header className="bg-[linear-gradient(120deg,#4c1d95,#5b21b6_55%,#6d28d9)] text-white">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-center gap-3 px-4 py-3 text-center sm:flex-row sm:flex-wrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-xl bg-white p-[3px]">
             <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-full w-full rounded-[9px] object-contain" />
           </span>
-          <span>
+          <span className="text-center sm:text-left">
             <span className="block text-[1.05rem] font-black leading-tight tracking-wide text-white">PHÚC LONG BADMINTON</span>
             <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#e6dbfc]">Since 2025 · Hà Nội</span>
           </span>
-          <a href={CLUB.youtube} target="_blank" rel="noreferrer" className="ml-auto inline-flex min-h-12 items-center rounded-[10px] border border-white/35 bg-white/10 px-3.5 py-2 text-sm font-bold text-white">
+          <a href={CLUB.youtube} target="_blank" rel="noreferrer" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-[10px] border border-white/35 bg-white/10 px-3.5 py-2 text-sm font-bold text-white">
             Kênh YouTube của CLB
           </a>
           {state?.db_mode === 'memory' && (

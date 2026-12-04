@@ -314,12 +314,13 @@ export function SiteHero({ now }: { now: number }) {
   return (
     <div className="hero2 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-watermark.png" alt="" aria-hidden="true" className="hero2-wm" />
+      <img src="/logo-watermark-purple.png" alt="" aria-hidden="true" className="hero2-wm" />
+      <div className="hero2-glow" aria-hidden="true" />
       <div className="hero2-shade" aria-hidden="true" />
       <div className="hero2-in mx-auto max-w-[1060px] px-5 py-12 sm:px-6">
         <span className="hero2-logo inline-block rounded-[20px] bg-white px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={LOGO_DATA_URI} alt="Logo Phúc Long Badminton" className="h-[120px] w-[120px] object-contain" />
+          <img src="/logo.png" alt="Logo Phúc Long Badminton" className="h-[120px] w-[120px] object-contain" />
         </span>
         <div className="mt-5">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-[0.85rem] font-bold text-white">
