@@ -149,9 +149,11 @@ export default function Home() {
   }, []);
 
   // Dong bo nhe giua cac dien thoai: tai lai state moi 10 giay khi tab dang mo.
+  // Bo qua khi dang co thao tac bay HOAC tab Boc tham dang quay ten
+  // (co dataset.drawing do DrawTab dat) — de khung quay khong giat giua chung.
   useEffect(() => {
     const t = setInterval(() => {
-      if (document.visibilityState === 'visible' && inflight.current === 0) load();
+      if (document.visibilityState === 'visible' && inflight.current === 0 && document.body.dataset.drawing !== '1') load();
     }, 10000);
     return () => clearInterval(t);
   }, [load]);

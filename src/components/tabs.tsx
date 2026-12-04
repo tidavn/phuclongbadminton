@@ -708,18 +708,21 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
   const [showRosterList, setShowRosterList] = useState(false);
   const [showSwap, setShowSwap] = useState(false);
   const [showRoster, setShowRoster] = useState(false);
-  // Hieu ung quay ten khi boc tham: quay ten cac VDV con lai cua vong
-  // hien tai ~80ms/ten trong ~0.9s roi dung o nguoi boc duoc (du nhanh
-  // de khong lam cham buoi boc tham live).
+  // Hieu ung quay ten khi boc tham: quay giam dan (nhanh luc dau, cham
+  // dan ve cuoi, ~0.95s), moi ten chon ngau nhien khong lap ten vua hien
+  // de cam giac nhu quay that, roi dung o nguoi boc duoc.
   const [spinning, setSpinning] = useState(false);
   const [spinName, setSpinName] = useState<string | null>(null);
+  const [spinKey, setSpinKey] = useState(0);
   const [lastDraw, setLastDraw] = useState<{ woman: string; player: string; round: Position; teamId: number; eventId: number } | null>(null);
   // Hop ket qua boc: cuon muot toi day neu no nam ngoai man hinh.
   const resultRef = useRef<HTMLDivElement | null>(null);
-  const spinTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const spinTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
-      if (spinTimer.current) clearInterval(spinTimer.current);
+      if (spinTimer.current) clearTimeout(spinTimer.current);
+      // Huy co "dang boc" neu unmount giua luc quay (de refetch 10s chay lai).
+      delete document.body.dataset.drawing;
     },
     [],
   );
@@ -738,16 +741,28 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       return;
     }
     setSpinning(true);
-    setLastDraw(null);
-    let i = Math.floor(Math.random() * remaining.length);
-    setSpinName(remaining[i].name);
-    spinTimer.current = setInterval(() => {
-      i = (i + 1) % remaining.length;
-      setSpinName(remaining[i].name);
-    }, 80);
-    await new Promise((r) => setTimeout(r, 900));
+    setSpinKey((k) => k + 1);
+    // Bao trang dung refetch 10s chen giua luc quay (de khung khong giat).
+    document.body.dataset.drawing = '1';
+    // Giu ket qua luot truoc hien trong luc quay (khong xoa lastDraw) —
+    // dong ket qua co chieu cao co dinh nen khung khong nhay.
+    const delays = [70, 70, 80, 90, 100, 115, 130, 150, 180];
+    let idx = Math.floor(Math.random() * remaining.length);
+    setSpinName(remaining[idx].name);
+    const step = (i: number) => {
+      if (i >= delays.length) return;
+      spinTimer.current = setTimeout(() => {
+        let next = Math.floor(Math.random() * remaining.length);
+        if (remaining.length > 1) while (next === idx) next = Math.floor(Math.random() * remaining.length);
+        idx = next;
+        setSpinName(remaining[idx].name);
+        step(i + 1);
+      }, delays[i]);
+    };
+    step(0);
+    await new Promise((r) => setTimeout(r, 950));
     if (spinTimer.current) {
-      clearInterval(spinTimer.current);
+      clearTimeout(spinTimer.current);
       spinTimer.current = null;
     }
     const before = state.draw_events.length;
@@ -757,12 +772,16 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       setSpinName(ev.player_name);
       setLastDraw({ woman: ev.woman_name, player: ev.player_name, round: ev.round, teamId: ev.team_id, eventId: ev.id });
       onDrawn?.(ev.team_id, ev.player_name);
-      // Cuon muot hop ket qua vao tam nhin (chi cuon khi can).
-      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      // Sau khi ten dap xuong (~0.45s), cuon nhe toi the doi vua boc
+      // (chi cuon khi the nam ngoai man hinh — block: 'nearest').
+      window.setTimeout(() => {
+        document.getElementById(`team-card-${ev.team_id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 450);
     } else {
       setSpinName(null);
     }
     setSpinning(false);
+    delete document.body.dataset.drawing;
   };
 
   // Moi lan bam "Boc lai 1 luot", "Doi cho 2 VDV" hay "Dat lai boc
@@ -878,11 +897,11 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       {/* Hang trang thai 3 o nhu demo */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card>
-          <p className="text-[1.65rem] font-black leading-tight text-[#2a0657] tabular-nums">{drawnCount}/15</p>
+          <p key={drawnCount} className="draw-num-pop text-[1.65rem] font-black leading-tight text-[#2a0657] tabular-nums">{drawnCount}/15</p>
           <p className="text-[0.9rem] font-bold text-slate-500">Tiến độ bốc thăm</p>
         </Card>
         <Card>
-          <p className="text-[1.65rem] font-black leading-tight text-[#2a0657]">{nextLabel}</p>
+          <p key={`${ds.round}-${ds.turn}-${drawnCount}`} className="draw-fade-up text-[1.65rem] font-black leading-tight text-[#2a0657]">{nextLabel}</p>
           <p className="text-[0.9rem] font-bold text-slate-500">Lượt tiếp theo</p>
         </Card>
         <Card>
@@ -900,12 +919,24 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
           {spinning ? 'Đang quay…' : ds.done ? 'Bốc thăm hoàn tất · 15/15' : `Lượt ${drawnCount + 1}/15 · Hạng ${ds.round} → Đội ${ds.turn} · Người bốc: ${currentWoman?.name ?? '—'}`}
         </p>
         <p className={`slot-name${spinning ? ' spinning' : lastDraw && !ds.done ? ' reveal' : ' idle'}`}>
-          {spinning ? spinName ?? '…' : ds.done ? 'Đã bốc đủ 15/15' : lastDraw ? lastDraw.player : 'Sẵn sàng bốc thăm'}
+          <span key={spinning ? spinName ?? 'spin' : lastDraw ? `r-${lastDraw.eventId}` : 'idle'} className={spinning ? 'slot-cycle' : ''}>
+            {spinning ? spinName ?? '…' : ds.done ? 'Đã bốc đủ 15/15' : lastDraw ? lastDraw.player : 'Sẵn sàng bốc thăm'}
+          </span>
         </p>
+        <div className="slot-progress" aria-hidden="true">
+          {spinning && <div key={spinKey} className="slot-progress-fill" />}
+        </div>
         {!ds.done ? (
           <div className="mt-5">
             <button onClick={doDraw} disabled={busy || spinning} className="min-h-[62px] w-full rounded-[14px] bg-[linear-gradient(135deg,#f5b921,#ffc94d)] px-6 py-4 text-[1.15rem] font-black text-[#3a2700] transition active:scale-[0.99] disabled:opacity-50">
-              {spinning ? 'Đang quay…' : 'Bốc thăm lượt tiếp theo'}
+              {spinning ? (
+                <>
+                  <span className="spin-ring" aria-hidden="true" />
+                  Đang quay…
+                </>
+              ) : (
+                'Bốc thăm lượt tiếp theo'
+              )}
             </button>
           </div>
         ) : !state.flags.branch_locked ? (
@@ -923,19 +954,23 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
                   },
                 )
               }
-              disabled={anyMatchStarted}
+              disabled={busy || anyMatchStarted}
               className="min-h-[62px] w-full rounded-[14px] bg-[linear-gradient(135deg,#f5b921,#ffc94d)] px-6 py-4 text-[1.15rem] font-black text-[#3a2700] transition active:scale-[0.99] disabled:opacity-50"
             >
-              Chia nhánh — Xếp nhánh đấu ngay
+              {busy ? 'Đang chia nhánh…' : 'Chia nhánh — Xếp nhánh đấu ngay'}
             </button>
           </div>
         ) : null}
-        {spinning && <p className="mt-2 text-[0.95rem] font-semibold text-[#e2d8fa]">Đang bốc thăm…</p>}
-        {!spinning && lastDraw && !ds.done && (
-          <p className="mt-2 text-base font-bold text-white">
-            {lastDraw.woman} bốc được {lastDraw.player} ({lastDraw.round}) — Đội {lastDraw.teamId}
-          </p>
-        )}
+        {/* Dong ket qua co chieu cao co dinh — hien/an khong day nut ben duoi. */}
+        <p className="slot-result">
+          {spinning
+            ? 'Đang bốc thăm…'
+            : lastDraw
+              ? `${lastDraw.woman} bốc được ${lastDraw.player} (${lastDraw.round}) — Đội ${lastDraw.teamId}`
+              : ds.done
+                ? 'Bốc thăm hoàn tất · 15/15'
+                : ' '}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2.5">
         <button
@@ -1010,12 +1045,13 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
                 <select
                   value={t.branch ?? ''}
                   aria-label={`Chọn nhánh cho Đội ${t.id}`}
+                  disabled={busy}
                   onChange={async (e) => {
                     const v = e.target.value === '' ? null : e.target.value;
                     const s = await act('setTeamBranch', { teamId: t.id, branch: v });
                     if (s) notify(v ? `Đội ${t.id} vào Nhánh ${v === 'N1' ? '1' : '2'}.` : `Đội ${t.id} chưa xếp nhánh.`);
                   }}
-                  className="max-w-[340px] rounded-[11px] border-[1.5px] border-violet-200 px-3 py-2.5 text-base font-semibold"
+                  className="max-w-[340px] rounded-[11px] border-[1.5px] border-violet-200 px-3 py-2.5 text-base font-semibold disabled:opacity-50"
                 >
                   <option value="">Chưa xếp nhánh</option>
                   <option value="N1">Nhánh 1</option>
@@ -1025,25 +1061,25 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
             ))}
             <div className="mt-3">
               <button
-                disabled={!(n1Count === 3 && n2Count === 2)}
+                disabled={busy || !(n1Count === 3 && n2Count === 2)}
                 onClick={async () => {
                   const s = await act('lockBranches');
                   if (s) notify('Đã khóa nhánh theo chọn tay.');
                 }}
                 className="rounded-[14px] bg-[#5011a0] px-5 py-3 text-base font-extrabold text-white disabled:opacity-40"
               >
-                Khóa nhánh
+                {busy ? 'Đang khóa…' : 'Khóa nhánh'}
               </button>
             </div>
           </>
         ) : (
           <>
-            <div className="my-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div className="draw-fade-up my-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div className="rounded-[13px] border border-violet-200 bg-violet-50 px-4 py-3.5">
                 <h4 className="mb-2 text-base font-extrabold text-[#2a0657]">Nhánh 1 · 3 đội</h4>
                 <ul className="space-y-1.5">
                   {state.teams.filter((t) => t.branch === 'N1').map((t, i) => (
-                    <li key={t.id} className="flex items-center gap-2 font-bold">
+                    <li key={t.id} className="draw-log-in flex items-center gap-2 font-bold" style={{ animationDelay: `${i * 80}ms` }}>
                       <span className="grid h-[22px] w-[22px] flex-none place-items-center rounded-full border border-violet-200 bg-white text-[0.72rem] font-extrabold text-[#5011a0]">{i + 1}</span>
                       Đội {t.id} — {teamCaptainName(state, t.id)}
                     </li>
@@ -1054,7 +1090,7 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
                 <h4 className="mb-2 text-base font-extrabold text-[#2a0657]">Nhánh 2 · 2 đội</h4>
                 <ul className="space-y-1.5">
                   {state.teams.filter((t) => t.branch === 'N2').map((t, i) => (
-                    <li key={t.id} className="flex items-center gap-2 font-bold">
+                    <li key={t.id} className="draw-log-in flex items-center gap-2 font-bold" style={{ animationDelay: `${i * 80}ms` }}>
                       <span className="grid h-[22px] w-[22px] flex-none place-items-center rounded-full border border-violet-200 bg-white text-[0.72rem] font-extrabold text-[#5011a0]">{i + 1}</span>
                       Đội {t.id} — {teamCaptainName(state, t.id)}
                     </li>
@@ -1072,8 +1108,10 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {state.teams.map((t) => {
           const filled = (['A', 'B1', 'B2'] as Position[]).every((pos) => t.members.some((x) => x.position === pos));
+          const justDrawnTeam = lastDraw?.teamId === t.id;
           return (
-            <div key={t.id} className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${filled ? 'border-amber-400' : 'border-violet-100'}`}>
+            <div key={t.id} id={`team-card-${t.id}`} className={`team-card overflow-hidden rounded-2xl border bg-white shadow-sm ${filled ? 'border-amber-400' : 'border-violet-100'}`}>
+              {justDrawnTeam && lastDraw && <span key={lastDraw.eventId} className="draw-team-glow" aria-hidden="true" />}
               <div className="bg-[linear-gradient(120deg,#5011a0,#3a0a78)] px-4 py-3.5 text-white">
                 <p className="text-[1.15rem] font-extrabold">Đội {t.id}</p>
                 <p className="text-[0.88rem] font-semibold text-[#e6dbfc]">

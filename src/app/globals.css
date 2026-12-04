@@ -284,14 +284,39 @@ html, body { overflow-x: clip; }
 /* The boc tham tim (slot-stage nhu demo) */
 .slot-stage{position:relative;overflow:hidden;border-radius:18px;padding:26px 20px 22px;text-align:center;color:#fff;background:radial-gradient(120% 160% at 50% 0%,#6d28c9,#5011a0 55%,#2a0657);border:2px solid transparent}
 .slot-stage.revealed{border-color:#f5b921;box-shadow:0 0 0 4px rgba(245,185,33,.35)}
-.slot-lab{font-size:.8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b921}
-.slot-name{margin-top:8px;font-size:clamp(1.8rem,6vw,2.9rem);font-weight:900;line-height:1.15;min-height:1.15em;color:#fff}
+/* Nhan luot: giu chieu cao 2 dong co dinh de text dai/ngan khong day khung. */
+.slot-lab{font-size:.8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b921;line-height:1.4;min-height:2.24rem;display:flex;align-items:center;justify-content:center}
+/* Ten quay: giu chieu cao khung lon co dinh (ca khi idle chu nho hon) de
+   khung khong nhay khi bat dau/dung quay; ten can giua doc. */
+.slot-name{margin-top:8px;font-size:clamp(1.8rem,6vw,2.9rem);font-weight:900;line-height:1.15;min-height:3.34rem;color:#fff;display:flex;align-items:center;justify-content:center}
 .slot-name.idle{color:#cdbcf3;font-size:clamp(1.15rem,3.6vw,1.5rem);font-weight:700}
-.slot-name.spinning{animation:slotflick .09s steps(2) infinite,slotshake .13s linear infinite}
+/* Khi quay: KHONG nhap nhay/rung (gay cam giac giat) — moi ten truot nhe
+   vao bang .slot-cycle ben duoi. */
+.slot-name.spinning{/* giu nguyen, chuyen dong nam o .slot-cycle */}
 .slot-name.reveal{animation:slotpop .55s cubic-bezier(.2,1.6,.4,1);text-shadow:0 0 26px rgba(245,185,33,.75)}
-@keyframes slotflick{0%{opacity:.3}55%{opacity:1}100%{opacity:.45}}
-@keyframes slotshake{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1.5px,1px)}75%{transform:translate(1px,1.5px)}100%{transform:translate(0,0)}}
+/* Moi ten quay truot nhe tu duoi len (0.16s) thay vi chop tat. */
+.slot-cycle{display:inline-block;animation:slotcycle .16s ease-out both}
+@keyframes slotcycle{from{opacity:.2;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes slotpop{0%{transform:scale(.6)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+/* Dong ket qua: giu chieu cao 2 dong co dinh — text 1 hay 2 dong,
+   hien hay an, khung deu khong nhay. */
+.slot-result{min-height:3.2rem;display:flex;align-items:center;justify-content:center;margin-top:.5rem;font-size:1rem;font-weight:700;color:#fff}
+/* Thanh tien trinh quay: track LUON hien (chi la vach mo) de khung khong
+   cao them 20px khi bat dau quay; chi phan fill chay trong 0.95s. */
+.slot-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px}
+.slot-progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f5b921,#ffd34d);animation:slotprog .95s linear both}
+@keyframes slotprog{from{width:0}to{width:100%}}
+/* Vong xoay nho trong nut khi dang quay. */
+.spin-ring{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;border:3px solid rgba(58,39,0,.25);border-top-color:#3a2700;animation:spinring .7s linear infinite;vertical-align:-0.18em;margin-right:.5em}
+@keyframes spinring{to{transform:rotate(360deg)}}
+/* So tien do 7/15 nay nhe moi khi tang. */
+.draw-num-pop{display:inline-block;animation:drawnumpop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drawnumpop{0%{transform:scale(.7);opacity:.4}55%{transform:scale(1.16);opacity:1}100%{transform:scale(1);opacity:1}}
+/* The doi vua boc: anh sang vang mo dan + vien vang mo — lop phu
+   absolute trong the (the co overflow-hidden) nen khong tran layout. */
+.draw-team-glow{position:absolute;inset:0;border-radius:1rem;pointer-events:none;background:rgba(245,185,33,.16);animation:drawteamglow 1.8s ease-out both}
+@keyframes drawteamglow{0%{background:rgba(245,185,33,.22);box-shadow:inset 0 0 0 3px rgba(245,185,33,.95)}100%{background:rgba(245,185,33,0);box-shadow:inset 0 0 0 3px rgba(245,185,33,0)}}
+.team-card{position:relative;scroll-margin-top:96px}
 
 /* Buc vinh danh 3 cot nhu demo (Nhi trai, Nhat giua cao nhat, Ba phai) */
 .podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:end;max-width:900px;margin:22px auto 0}
@@ -310,7 +335,7 @@ html, body { overflow-x: clip; }
 .honors-trophy svg{display:block;width:104px;height:104px;margin:0 auto}
 .honors-trophy .cup-logo{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid #b97e04;padding:3px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@media (prefers-reduced-motion: reduce){.honors-trophy,.slot-name.spinning,.slot-name.reveal{animation:none}}
+@media (prefers-reduced-motion: reduce){.honors-trophy,.slot-name.spinning,.slot-name.reveal,.slot-cycle,.slot-progress-fill,.spin-ring,.draw-num-pop,.draw-team-glow{animation:none}}
 
 /* So do 4 cot + cot noi nhu demo (desktop luoi, mobile xep doc + mui ten xuong) */
 .bracket-grid{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr 44px 1.12fr;align-items:stretch;margin-top:16px}
