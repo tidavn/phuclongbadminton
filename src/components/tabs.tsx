@@ -450,7 +450,7 @@ export function OverviewTab({ state }: TabProps) {
 
       {/* (c) Giai thuong — chi ghi phan thuong, khong ghi co cau */}
       <div>
-        <h3 className="mb-3.5 mt-8 text-[1.15rem] font-extrabold text-[#2a0657]">Giải thưởng — cả 5 đội đều có giải</h3>
+        <h3 className="mb-3.5 mt-8 text-[1.15rem] font-extrabold text-[#2a0657]">Cơ Cấu Giải Thưởng</h3>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ['Giải Nhất', 'Cúp + Huy Chương'],
@@ -2671,7 +2671,7 @@ export function StandingsTab({ state }: TabProps) {
               </p>
             ) : (
               <p className="mt-2 font-semibold text-slate-500">
-                Cả 5 đội đều có giải. Giải Nhất: Cúp + Huy Chương · Giải Nhì: Huy Chương · Giải Ba: Huy Chương · Giải Khuyến khích: Huy Chương. Vinh danh chỉ hiện khi CK-01 có đội thắng.
+                Giải Nhất: Cúp + Huy Chương · Giải Nhì: Huy Chương · Giải Ba: Huy Chương · Giải Khuyến khích: Huy Chương. Vinh danh chỉ hiện khi CK-01 có đội thắng.
               </p>
             )}
           </Card>
@@ -2919,7 +2919,7 @@ export function RulesTab() {
       body: (
         <>
           <p>
-            Cả 5 đội đều có giải. Giải Nhất: <b>Cúp + Huy Chương</b>. Giải Nhì: <b>Huy Chương</b>. Giải Ba: <b>Huy Chương</b>. Giải Khuyến khích: <b>Huy Chương</b>.
+            Giải Nhất: <b>Cúp + Huy Chương</b>. Giải Nhì: <b>Huy Chương</b>. Giải Ba: <b>Huy Chương</b>. Giải Khuyến khích: <b>Huy Chương</b>.
           </p>
           <p>
             Giải Ba <b>chỉ tính trong vòng bán kết</b>: trong hai đội thua bán kết, đội có <b>tổng điểm bán kết cao hơn</b> được Giải Ba; nếu bằng tổng điểm thì xét <b>hiệu số trong trận bán kết đó</b> (tổng ghi trừ tổng thua), đội có hiệu số tốt hơn được Giải Ba; nếu vẫn bằng nhau, đội thua <b>BK-01</b> được Giải Ba. <b>Không đá trận tranh hạng 3.</b> Hai đội nhận Khuyến khích là đội thua bán kết còn lại và đội thua PO-01. <b>Từ play-off trở đi, thua là bị loại</b> (loại trực tiếp).
