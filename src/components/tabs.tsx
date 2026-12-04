@@ -308,8 +308,10 @@ export function SiteHero({ now }: { now: number }) {
           <img src="/logo.png" alt="Logo Phúc Long Badminton" className="h-[120px] w-[120px] object-contain" />
         </span>
         <div className="mt-5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-[0.85rem] font-bold text-white">
-            <span className="h-2 w-2 rounded-full bg-amber-400" />
+          {/* Pill cho phep xuong dong giua chu, can giua ca 2 dong;
+              cham vang chay lien trong dong chu, khong roi rieng 1 dong. */}
+          <span className="inline-block max-w-full rounded-full border border-white/30 bg-white/10 px-4 py-2 text-center text-[0.8rem] font-bold leading-snug text-white sm:text-[0.85rem]">
+            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-amber-400 align-middle" />
             GIẢI NỘI BỘ PHÚC LONG BADMINTON LẦN 2 · NĂM 2026
           </span>
         </div>

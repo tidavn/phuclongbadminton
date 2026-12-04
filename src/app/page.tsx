@@ -223,7 +223,7 @@ export default function Home() {
   return (
     <div className="min-h-full bg-[#faf8ff]">
       <Fireworks burstKey={fireKey} />
-      {/* Thanh thuong hieu rieng (nhu demo): logo 52px + ten CLB + nut YouTube trang. */}
+      {/* Thanh thuong hieu rieng (nhu demo): logo 52px + ten CLB. */}
       <header className="bg-[linear-gradient(120deg,#4c1d95,#5b21b6_55%,#6d28d9)] text-white">
         <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-center gap-3 px-4 py-3 text-center sm:flex-row sm:flex-wrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -234,9 +234,6 @@ export default function Home() {
             <span className="block text-[1.05rem] font-black leading-tight tracking-wide text-white">PHÚC LONG BADMINTON</span>
             <span className="block text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#e6dbfc]">Since 2025 · Hà Nội</span>
           </span>
-          <a href={CLUB.youtube} target="_blank" rel="noreferrer" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-[10px] border border-white/35 bg-white/10 px-3.5 py-2 text-sm font-bold text-white">
-            Kênh YouTube của CLB
-          </a>
           {state?.db_mode === 'memory' && (
             <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">Bản chạy thử (chưa có database)</span>
           )}

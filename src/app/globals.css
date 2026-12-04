@@ -214,13 +214,12 @@ body {
   pointer-events: none;
   z-index: 0;
 }
-.hero2-in { position: relative; z-index: 1; }
-@media (max-width: 700px) {
-  .hero2-in { text-align: center; margin-left: auto; margin-right: auto; }
-  .hero2-in .hero2-row { justify-content: center; }
-  .hero2-in .hero2-logo { margin-left: auto; margin-right: auto; }
-  .hero2-in .hero2-sub, .hero2-in .hero2-trailer { margin-left: auto; margin-right: auto; }
-}
+/* Hero can giua tren MOI co man hinh (dien thoai + PC): logo, pill,
+   tieu de, mo ta, hang pill, dem nguoc, trailer deu chung 1 truc giua. */
+.hero2-in { position: relative; z-index: 1; text-align: center; }
+.hero2-in .hero2-row { justify-content: center; }
+.hero2-in .hero2-logo { margin-left: auto; margin-right: auto; }
+.hero2-in .hero2-sub, .hero2-in .hero2-trailer { margin-left: auto; margin-right: auto; }
 
 /* Vinh danh 2.0: logo rong in mo chim giua + buc phat sang theo hang. */
 .honors2-wm {
