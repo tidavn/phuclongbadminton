@@ -9,6 +9,8 @@ import {
   POSITIONS,
   buildFlatSchedule,
   computePrizes,
+  match4OwnFromInput,
+  match4WouldExtend,
   thirdPlaceNote,
   fmtClock,
   fmtTimeVN,
@@ -101,12 +103,15 @@ function TieWinnerBanner({ p }: { p: PairingState }) {
   // ghi "cham 80 truoc" la sai — doi thang chua tung cham 80.
   const winnerTotal = p.winner_team_id === p.team_a_id ? totalA : totalB;
   const loserTotal = p.winner_team_id === p.team_a_id ? totalB : totalA;
+  const winnerOwn = p.winner_team_id === p.team_a_id ? (m4.own_a ?? 0) : (m4.own_b ?? 0);
   const reason =
     winnerTotal >= 80
       ? 'Chạm 80 tổng trước'
-      : winnerTotal > loserTotal
-        ? 'Thắng nhờ tổng cao hơn'
-        : 'Do trọng tài quyết định';
+      : winnerOwn >= 25
+        ? 'Thắng trận 4 chạm 25'
+        : winnerTotal > loserTotal
+          ? 'Thắng nhờ tổng cao hơn'
+          : 'Do trọng tài quyết định';
   const scoreLine = p.matches
     .map((m) => {
       if (m.score_a == null || m.score_b == null) return '–';
@@ -409,7 +414,7 @@ export function OverviewTab({ state }: TabProps) {
         <p className="text-5xl font-black leading-none text-amber-400">80</p>
         <h3 className="mt-1 text-[1.35rem] font-black text-white">Chạm 80 điểm trước là thắng lượt đấu</h3>
         <p className="mt-1.5 max-w-[700px] text-[#e2d8fa]">
-          Cả 4 trận trong một lượt đều là trận đôi và đều đánh tới 21 điểm riêng, không thắng cách biệt 2 điểm. Điểm của 4 trận cộng dồn: đội nào chạm tổng 80 điểm trước thì thắng lượt đấu ngay (khóa ngay khi chạm); nếu trận 4 kết thúc mà chưa đội nào chạm 80, đội có tổng điểm cao hơn thắng lượt — bằng tổng điểm thì đội thắng trận 4 thắng lượt.
+          Cả 4 trận trong một lượt đều là trận đôi và đều đánh tới 21 điểm riêng, không thắng cách biệt 2 điểm. Điểm của 4 trận cộng dồn: đội nào chạm tổng 80 điểm trước thì thắng lượt đấu ngay (khóa ngay khi chạm); nếu trận 4 kết thúc mà chưa đội nào chạm 80, đội có tổng điểm cao hơn thắng lượt — nếu tổng điểm bằng nhau khi một bên chạm 21 ở trận 4, trận 4 đấu tiếp tới chạm 25 để phân thắng bại.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -761,6 +766,10 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
 
   // Boc lai 1 luot nhu demo: doi luot boc cuoi cung voi luot truoc do
   // cung vong (ca giai chi dung 1 lan, chi khi chua co tran nao bat dau).
+  // Moi lan bam deu hoi ma PIN quan tri (khong nho phien) — ma dung thi
+  // moi boc lai, sai ma thi bi chan. Server kiem tra lai ma o API.
+  const [pinTarget, setPinTarget] = useState<{ id: number; label: string } | null>(null);
+  const [pinValue, setPinValue] = useState('');
   const doRedraw = () => {
     const evs = state.draw_events;
     if (evs.length < 2) {
@@ -773,14 +782,27 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
       notify('Chưa có lượt nào cùng vòng để đổi.', true);
       return;
     }
-    confirm(
-      'Bốc lại lượt này?',
-      `Lượt ${prev.turn} vòng ${prev.round} (${prev.woman_name} bốc được ${prev.player_name}) sẽ đổi vận động viên với lượt cuối cùng vòng ${prev.round}. Chỉ dùng được 1 lần trong cả giải.`,
-      async () => {
-        const s = await act('redrawDraw', { eventId: prev.id });
-        if (s) notify('Đã bốc lại lượt này.');
-      },
-    );
+    setPinTarget({
+      id: prev.id,
+      label: `Lượt ${prev.turn} vòng ${prev.round} (${prev.woman_name} bốc được ${prev.player_name})`,
+    });
+    setPinValue('');
+  };
+  const submitPin = async () => {
+    if (!pinTarget) return;
+    if (!pinValue.trim()) {
+      notify('Nhập mã quản trị.', true);
+      return;
+    }
+    const s = await act('redrawDraw', { eventId: pinTarget.id, adminPin: pinValue.trim() });
+    if (s) {
+      notify('Đã bốc lại lượt này.');
+      setPinTarget(null);
+      setPinValue('');
+    } else {
+      // Sai ma: server da bao "Sai mã." — de hop mo de nhap lai.
+      setPinValue('');
+    }
   };
 
   const doSwap = async () => {
@@ -902,6 +924,41 @@ export function DrawTab({ state, act, confirm, notify, onDrawn, busy, now }: Tab
           className="rounded-[14px] border-[1.5px] border-red-300 bg-white px-5 py-3 text-base font-extrabold text-red-600"
         />
       </div>
+      {/* Hop nhap ma PIN khi bam "Boc lai 1 luot" — moi lan bam deu hoi lai. */}
+      {pinTarget && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5">
+          <p className="font-bold text-amber-900">
+            Bốc lại lượt này? {pinTarget.label} sẽ đổi vận động viên với lượt cuối cùng cùng vòng. Chỉ dùng được 1 lần trong cả giải.
+          </p>
+          <p className="mt-1 text-sm font-semibold text-amber-800">Nhập mã quản trị để xác nhận:</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={pinValue}
+              onChange={(e) => setPinValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') submitPin();
+              }}
+              placeholder="Mã quản trị"
+              className="w-[170px] rounded-[11px] border-[1.5px] border-amber-300 bg-white px-3 py-2.5 font-bold"
+            />
+            <button onClick={submitPin} className="rounded-[12px] bg-[#5011a0] px-4 py-2.5 font-extrabold text-white">
+              Xác nhận bốc lại
+            </button>
+            <button
+              onClick={() => {
+                setPinTarget(null);
+                setPinValue('');
+              }}
+              className="rounded-[12px] bg-white px-4 py-2.5 font-bold text-slate-600"
+            >
+              Hủy
+            </button>
+          </div>
+        </div>
+      )}
       {anyMatchStarted && <p className="rounded-[13px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-base font-semibold text-amber-800">Đã có trận đấu bắt đầu nên “Bốc lại 1 lượt” và “Đổi chỗ 2 VĐV” đã bị chặn, đúng như bản live.</p>}
       <p className="font-semibold text-slate-500">“Đặt lại bốc thăm” xóa toàn bộ bốc thăm, đội, nhánh, tỉ số, tung xu và trạng thái trọng tài về sạch 0/15.</p>
 
@@ -1705,17 +1762,23 @@ export function CourtCard({
   const statusTxt = m.status === 'live' ? 'Đang đấu' : m.status === 'finished' ? 'Đã đấu xong' : 'Sắp đấu';
   const ownA = m.own_a ?? 0;
   const ownB = m.own_b ?? 0;
-  const decided = ownA >= 21 || ownB >= 21 || m.status === 'finished';
+  // Tran 4: moc thang la 21, hoac 25 khi tran da mo rong (co extended_25
+  // do server ghi dung luc tong hoa o 21).
+  const m4Target = m.match_no === 4 && m.extended_25 ? 25 : 21;
+  const decided = ownA >= m4Target || ownB >= m4Target || m.status === 'finished';
   const m4Locked = m.match_no === 4 && !predecessorsDone(p, m);
   const plusDis = m4Locked || decided;
   // Tran 4: ghi chu cham 80 (nhu demo) — doi nao cham 80 truoc thi khoa,
-  // chua ai cham thi hien so diem con thieu cua moi doi.
+  // chua ai cham thi hien so diem con thieu cua moi doi. Neu tran 4 da mo
+  // rong toi 25 thi hien ro moc 25 + tong hien tai thay vi moc 80 (tong
+  // co the da lech sau khi mo rong, nen khong noi "dang hoa" nua).
   const m4Note =
     m.match_no === 4 && m.score_a != null && m.score_b != null
       ? (() => {
           const winnerTotal = p.winner_team_id === p.team_a_id ? m.score_a : p.winner_team_id === p.team_b_id ? m.score_b : null;
           const winnerName = p.winner_team_id === p.team_a_id ? p.team_a_name : p.winner_team_id === p.team_b_id ? p.team_b_name : null;
           if (winnerTotal != null && winnerTotal >= 80 && winnerName) return `${winnerName} đã chạm 80 trước — thắng lượt đã khóa`;
+          if (m.extended_25 && m.status !== 'finished') return `Trận 4 đấu tới 25 — tổng ${m.score_a}–${m.score_b}`;
           return `${p.team_a_name ?? '—'} còn cần ${Math.max(0, 80 - m.score_a)} điểm · ${p.team_b_name ?? '—'} còn cần ${Math.max(0, 80 - m.score_b)} điểm để chạm 80`;
         })()
       : null;
@@ -2138,7 +2201,17 @@ function ManualEntryRow({ m, act, notify, disabled }: { m: MatchState; act: TabP
       notify('Điểm phải là số nguyên không âm.', true);
       return;
     }
+    // 21-21 khong duoc phep — tru tran 4 dang mo rong toi 25 (tong hoa
+    // luc 1 ben cham 21) thi 21-21 la diem giua chung, duoc phep.
     if (a === 21 && b === 21) {
+      if (m.match_no === 4) {
+        const { ownA, ownB } = match4OwnFromInput(a, b, m.carried_a, m.carried_b);
+        if (m.extended_25 || match4WouldExtend(m.carried_a, m.carried_b, ownA, ownB)) {
+          const s = await act('setContentScore', { matchId: m.id, scoreA: a, scoreB: b });
+          if (s) notify('Đã lưu điểm tay.');
+          return;
+        }
+      }
       notify('Không thể 21–21: một đội chạm 21 là trận dừng ngay.', true);
       return;
     }
@@ -2162,7 +2235,7 @@ function ManualEntryRow({ m, act, notify, disabled }: { m: MatchState; act: TabP
         </button>
       </div>
       {m.match_no === 4 && (
-        <p className="mt-2 text-[0.92rem] font-semibold text-slate-500">Nhập tay trận 4 chấp nhận cả điểm riêng (0–21) lẫn điểm tổng của lượt — nhập số lớn hơn 21 sẽ tự hiểu là điểm tổng.</p>
+        <p className="mt-2 text-[0.92rem] font-semibold text-slate-500">Nhập tay trận 4 chấp nhận cả điểm riêng (0–21, tới 25 khi tổng đang hòa) lẫn điểm tổng của lượt — nhập số lớn hơn 21 sẽ tự hiểu là điểm tổng.</p>
       )}
     </div>
   );
@@ -2198,7 +2271,10 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
     : `Trận ${m.match_no}`;
   const ownA = m.own_a ?? 0;
   const ownB = m.own_b ?? 0;
-  const decided = ownA >= 21 || ownB >= 21 || m.status === 'finished';
+  // Tran 4: moc thang la 21, hoac 25 khi tran da mo rong (co extended_25
+  // do server ghi dung luc tong hoa o 21).
+  const m4Target = m.match_no === 4 && m.extended_25 ? 25 : 21;
+  const decided = ownA >= m4Target || ownB >= m4Target || m.status === 'finished';
   const m4Locked = m.match_no === 4 && !predecessorsDone(p, m);
   const plusDis = locked || m4Locked || decided;
   const saveTimes = async () => {
@@ -2300,7 +2376,11 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
             <p className="mt-1 text-xs text-slate-500">Bấm điểm trận 4 (+1/−1) chỉ mở khi 3 trận đầu đã kết thúc. Nhập điểm tay thì nhập được ngay, không cần chờ.</p>
           )}
           {m.match_no === 4 && (
-            <p className="mt-1 text-xs text-slate-500">Trận 4 chạm 21 là thắng trận. Đội nào chạm 80 tổng trước thì thắng lượt.</p>
+            <p className="mt-1 text-xs text-slate-500">
+              {m4Target === 25
+                ? `Trận 4 đấu tới 25 — tổng ${m.score_a ?? 0}–${m.score_b ?? 0} (đã hòa khi một bên chạm 21).`
+                : 'Trận 4 chạm 21 là thắng trận. Đội nào chạm 80 tổng trước thì thắng lượt.'}
+            </p>
           )}
           {m.status === 'live' && elapsed != null && (
             <p className="mt-1 text-sm font-extrabold text-red-600">Đồng hồ: {fmtClock(elapsed)}</p>
@@ -2843,7 +2923,7 @@ export function RulesTab() {
             Mỗi trận đánh đến <b>chạm 21 điểm riêng</b>, không áp dụng thắng cách biệt 2 điểm. Trận 4 <b>đánh đến chạm 21 như Vòng Loại</b> — tức tính điểm riêng của trận 4 như 3 trận đầu.
           </p>
           <p>
-            Điểm của 4 trận trong một lượt được <b>cộng dồn</b>. Đội nào <b>chạm tổng 80 điểm trước</b> thì thắng lượt đấu, và kết quả này được <b>khóa ngay tại thời điểm chạm 80</b> dù tổng điểm cuối cùng có thay đổi thế nào. Nếu trận 4 kết thúc mà chưa đội nào chạm 80, đội có <b>tổng điểm cao hơn</b> thắng lượt; nếu tổng điểm bằng nhau, đội <b>thắng trận 4</b> thắng lượt.
+            Điểm của 4 trận trong một lượt được <b>cộng dồn</b>. Đội nào <b>chạm tổng 80 điểm trước</b> thì thắng lượt đấu, và kết quả này được <b>khóa ngay tại thời điểm chạm 80</b> dù tổng điểm cuối cùng có thay đổi thế nào. Nếu trận 4 kết thúc mà chưa đội nào chạm 80, đội có <b>tổng điểm cao hơn</b> thắng lượt. Nếu <b>tổng điểm hai đội bằng nhau</b> khi một bên chạm 21 ở trận 4, trận 4 đấu tiếp tới <b>chạm 25 điểm riêng</b> để phân thắng bại (không cần cách biệt 2 điểm); đội chạm 25 thắng lượt.
           </p>
         </>
       ),

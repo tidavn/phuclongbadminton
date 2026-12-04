@@ -10,6 +10,12 @@ export const POSITION_LABEL: Record<Position, string> = {
   Nu: 'Nữ',
 };
 
+// Action doi boc tham can ma PIN quan tri: chi "Boc lai 1 luot"
+// (redrawDraw) moi lan bam deu hoi ma — cac nut boc tham khac giu
+// nguyen nhu cu. PIN o bien moi truong DRAW_ADMIN_PIN phia server,
+// khong co trong repo. Danh sach nay dung chung cho server (chan).
+export const DRAW_ADMIN_ACTIONS: string[] = ['redrawDraw'];
+
 export const TOURNAMENT = {
   name: 'Giải nội bộ Phúc Long Badminton lần 2 năm 2026',
   format: 'Cuộc Đua 80 Điểm',
@@ -170,14 +176,75 @@ export function buildFlatSchedule(state: FullState): {
 // --- Luat tinh diem ---
 // Moi tran (ke ca tran 4) danh nhu vong loai: cham 21 diem RIENG cua tran
 // do la thang tran, khong can cach 2. Tran 4 khong ket thuc o 80 tong.
-// Neu ca 2 ben deu >= 21 (chi xay ra khi nhap tay sai, vi bam +1 dung
-// ngay khi 1 ben cham 21) thi ben co diem cao hon thang; bang nhau thi
-// chua phan thang.
-export function isMatchWon(matchNo: number, scoreA: number, scoreB: number): 'a' | 'b' | null {
-  if (scoreA >= 21 && scoreB >= 21) return scoreA > scoreB ? 'a' : scoreB > scoreA ? 'b' : null;
-  if (scoreA >= 21) return 'a';
-  if (scoreB >= 21) return 'b';
+// Neu ca 2 ben deu >= moc thang (chi xay ra khi nhap tay sai, vi bam +1
+// dung ngay khi 1 ben cham moc) thi ben co diem cao hon thang; bang nhau
+// thi chua phan thang.
+//
+// NGOAI LE TRAN 4 — TONG HOA THI DAU TOI 25: khi 1 ben cham 21 diem
+// rieng o tran 4 ma TONG DIEM 2 ben dang BANG NHAU (vi du 77–77, 71–71,
+// 79–79 — bat ky tong hoa nao, khong rieng 77–77) va chua ben nao cham
+// 80 tong truoc, tran 4 KHONG ket thuc o 21 ma dau tiep toi cham 25
+// diem rieng de phan thang bai, van khong can cach 2 (25–24 la thang).
+// Moc 25 chi kich hoat trong truong hop tong hoa nay; moi truong hop
+// khac tran 4 van dung o 21.
+//
+// Trang thai mo rong PHAI DUOC GHI LAI (cot extended_25 cua tran):
+// thoi diem kich hoat phu thuoc lich su — chi biet chac tong co hoa
+// dung luc 1 ben cham 21 hay khong ngay tai thoi diem do. Doan tu diem
+// so hien tai la sai: vi du A khoa 80 truoc (17-0), B cham 21 voi tong
+// 80–76 — tong chua tung hoa, khong mo rong — nhung cong thuc doan tu
+// diem so lai nham thanh mo rong. Vi vay server ghi co extended_25
+// dung luc phat hien tong hoa o 21, va moi noi doc co nay (khong doan).
+export function match4WouldExtend(carriedA: number, carriedB: number, ownA: number, ownB: number): boolean {
+  // Chi xet dung thoi diem 1 ben VUA cham 21 diem rieng: ben kia phai
+  // dang o DUNG muc de tong hoa — ownT = 21 + goc dan - goc thua, va
+  // 0 <= ownT <= 20 (ben thua luc do chua the o 21, vi ben dan cham 21
+  // TRUOC), tong luc do < 80 (da co ben cham 80 truoc thi khoa 80 giu).
+  // Diem hien tai 21-21 KHONG kich hoat: tong hien tai hoa khong co
+  // nghia la tong hoa dung luc cham 21 (vd. goc 0/0, nhap 21-21 thi tong
+  // 21-21 nhung luc ben dau cham 21 ben kia chi o <= 20, tong lech).
+  const cases: { carriedL: number; carriedT: number; leaderOwn: number; trailerOwn: number }[] = [
+    { carriedL: carriedA, carriedT: carriedB, leaderOwn: ownA, trailerOwn: ownB },
+    { carriedL: carriedB, carriedT: carriedA, leaderOwn: ownB, trailerOwn: ownA },
+  ];
+  for (const c of cases) {
+    if (c.leaderOwn !== 21) continue;
+    if (c.carriedL + 21 >= 80) continue;
+    const trailerOwnAt21 = 21 + c.carriedL - c.carriedT;
+    if (trailerOwnAt21 < 0 || trailerOwnAt21 > 20) continue;
+    if (c.trailerOwn === trailerOwnAt21) return true;
+  }
+  return false;
+}
+
+export function isMatchWon(
+  matchNo: number,
+  scoreA: number,
+  scoreB: number,
+  extended25: boolean = false,
+): 'a' | 'b' | null {
+  const target = matchNo === 4 && extended25 ? 25 : 21;
+  if (scoreA >= target && scoreB >= target) return scoreA > scoreB ? 'a' : scoreB > scoreA ? 'b' : null;
+  if (scoreA >= target) return 'a';
+  if (scoreB >= target) return 'b';
   return null;
+}
+
+// Nhap tay tran 4 chap nhan ca 2 cach: tong diem (lon, da gom diem goc)
+// hoac diem rieng tran 4 (nho). Chi hieu la tong khi CA 2 so deu > 21
+// (diem rieng hop le khong vuot 21 — tru khi dang mo rong toi 25, luc
+// do diem rieng toi da 25) va deu >= diem goc; nguoc lai hieu la diem
+// rieng. Dung chung cho server va client de ca 2 hieu giong nhau.
+export function match4OwnFromInput(
+  totalA: number,
+  totalB: number,
+  carriedA: number,
+  carriedB: number,
+): { ownA: number; ownB: number } {
+  if (totalA > 21 && totalB > 21 && totalA >= carriedA && totalB >= carriedB) {
+    return { ownA: totalA - carriedA, ownB: totalB - carriedB };
+  }
+  return { ownA: totalA, ownB: totalB };
 }
 
 // Doi thang cap theo tong diem khi co doi cham 80: doi co tong cao hon
@@ -190,7 +257,9 @@ export function tieWinnerByTotal(totalA: number, totalB: number): 'a' | 'b' | nu
 }
 
 // Doi thang cap khi tran 4 ket thuc ma chua doi nao cham 80 tong: doi co
-// tong cao hon thang; bang tong thi doi thang tran 4 (cham 21 rieng) thang.
+// tong cao hon thang. Bang tong thi khong con xay ra voi tran 4 danh that
+// (tong hoa o 21 thi tran 4 dau tiep toi 25) — chi con dung cho du lieu
+// cu / chot tay truoc khi co luat 25 diem: luc do doi thang tran 4 thang.
 export function tieWinnerByHigherTotal(totalA: number, totalB: number, matchWinner: 'a' | 'b' | null): 'a' | 'b' | null {
   if (totalA > totalB) return 'a';
   if (totalB > totalA) return 'b';
@@ -560,6 +629,9 @@ export interface MatchState {
   own_b: number | null;
   carried_a: number;
   carried_b: number;
+  // Tran 4 dang mo rong toi 25 (tong hoa dung luc 1 ben cham 21). Co nay
+  // do server ghi dung luc phat hien; UI doc co, khong tu doan.
+  extended_25: boolean;
   status: 'scheduled' | 'live' | 'finished';
   started_at: string | null;
   ended_at: string | null;

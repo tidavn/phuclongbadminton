@@ -2,7 +2,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CLUB, isMatchWon, tieWinnerByHigherTotal, tieWinnerByTotal, TOURNAMENT, type FullState } from '@/lib/tournament';
+import { CLUB, isMatchWon, match4WouldExtend, tieWinnerByHigherTotal, tieWinnerByTotal, TOURNAMENT, type FullState } from '@/lib/tournament';
 import { LOGO_DATA_URI } from '@/lib/logo';
 import Fireworks from '@/components/Fireworks';
 import {
@@ -60,7 +60,11 @@ function applyTapOptimistic(state: FullState, matchId: string, side: 'a' | 'b', 
       m.status = 'live';
       if (!m.started_at) m.started_at = new Date().toISOString();
     }
-    const win = isMatchWon(m.match_no, ownA, ownB);
+    // Tran 4 mo rong toi 25 khi tong hoa dung luc 1 ben cham 21 — tinh
+    // lac quan nhu server (co extended_25 se ve cung gia tri tu API).
+    const extended = m.match_no === 4 && (m.extended_25 === true || match4WouldExtend(carriedA, carriedB, ownA, ownB));
+    if (m.match_no === 4) m.extended_25 = extended;
+    const win = isMatchWon(m.match_no, ownA, ownB, extended);
     if (win && m.status !== 'finished') {
       m.status = 'finished';
       m.ended_at = new Date().toISOString();
@@ -78,6 +82,10 @@ function applyTapOptimistic(state: FullState, matchId: string, side: 'a' | 'b', 
       let w: 'a' | 'b' | null;
       if (curSide && curTotal != null && curTotal >= 80) {
         w = curSide;
+      } else if (m.status !== 'finished' && extended) {
+        // Tran 4 dang mo rong toi 25: khong khoa 80 giua chung, luot chi
+        // chot khi tran 4 ket thuc o 25 (giong server).
+        w = null;
       } else {
         const byTotal = tieWinnerByTotal(totalA, totalB);
         w = byTotal ?? (m.status === 'finished' ? tieWinnerByHigherTotal(totalA, totalB, win) : null);

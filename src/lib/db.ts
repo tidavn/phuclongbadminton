@@ -194,6 +194,7 @@ export async function ensureSchema(): Promise<void> {
     'toss_serve_team INTEGER',
     'toss_first_server TEXT',
     'toss_first_receiver TEXT',
+    'extended_25 BOOLEAN NOT NULL DEFAULT FALSE',
   ]) {
     try {
       await query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS ${col}`);
