@@ -2075,7 +2075,7 @@ export function LiveScoreTab({ state, act, confirm, notify, now }: TabProps) {
             <span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rotate-45 rounded-[0.12rem] bg-[#7c3aed] align-[0.08em]" />
             Nhập điểm (đầy đủ 8 lượt đấu)
           </span>
-          <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700">{showEntry ? 'Đóng ▲' : 'Mở nhập điểm ▾'}</span>
+          <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700">{showEntry ? 'Thu gọn bảng nhập điểm ▲' : 'Mở bảng nhập điểm ▾'}</span>
         </button>
         {showEntry && (
           <div className="mt-3 border-t border-violet-100 pt-3">
@@ -2161,11 +2161,13 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
     setEndT(toLocalInput(m.ended_at));
   }, [m.started_at, m.ended_at]);
   const elapsed = m.status === 'live' && m.started_at ? Math.floor((now - new Date(m.started_at).getTime()) / 1000) : null;
-  // Khoa trong tai: muc Nhap diem day du chi mo khi it nhat 1 san da
-  // bat che do trong tai (anyRef tu LiveScoreTab). Chua bat thi tat ca
-  // nut bam diem / nhap tay / bat dau / ket thuc / mo lai / sua gio /
-  // dat lai deu bi vo hieu — chi xem. Chi khoa o tang UI, server van
-  // cho phep (thiet ke loose da chot).
+  // Khoa trong tai: muc Nhap diem day du chi mo bam diem khi it nhat 1
+  // san da bat che do trong tai (anyRef tu LiveScoreTab). Chua bat thi
+  // nut bam diem / bat dau / ket thuc / mo lai / sua gio / dat lai deu
+  // bi vo hieu — chi xem. NHAP DIEM TAY LA NGOAI LE (quyet dinh demo
+  // 04/12, da chot): hang nhap tay LUON MO, khong can che do trong tai
+  // — mo la nhap duoc ngay, ke ca tran chua bat dau. Chi khoa o tang UI,
+  // server van cho phep (thiet ke loose da chot).
   const locked = !anyRef;
   // Ly do khoa nut "Bat dau tran" cua tran 3/4 (tran truoc chua xong).
   const startReason = m.status === 'scheduled' ? pendingStartReason(p, m) : null;
@@ -2227,7 +2229,8 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
             </button>
           </div>
           {startReason && <p className="mt-1 text-xs text-slate-500">{startReason}</p>}
-          <ManualEntryRow m={m} act={act} notify={notify} disabled={locked} />
+          {/* Nhap diem tay LUON MO (khong khoa che do trong tai): mo la nhap duoc ngay. */}
+          <ManualEntryRow m={m} act={act} notify={notify} />
           <div className="mt-2.5 flex flex-wrap gap-2">
             <TwoClickButton
               label="Đặt lại trận này"
@@ -2275,7 +2278,8 @@ function MatchScorer({ m, p, act, notify, now, onStartMatch, anyRef = false, ope
           <button disabled={locked} onClick={() => act('undoLastPoint', { matchId: m.id })} className="mt-3 w-full rounded-xl bg-violet-100 py-2.5 text-sm font-bold text-violet-700 transition active:scale-[0.95] disabled:opacity-40">
             Hoàn tác điểm cuối
           </button>
-          <ManualEntryRow m={m} act={act} notify={notify} disabled={locked} />
+          {/* Nhap diem tay LUON MO (khong khoa che do trong tai): mo la nhap duoc ngay. */}
+          <ManualEntryRow m={m} act={act} notify={notify} />
           <div className="mt-3 flex flex-wrap gap-2">
             {m.status === 'live' && (
               <button disabled={locked} onClick={() => act('endMatch', { matchId: m.id })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-40">
