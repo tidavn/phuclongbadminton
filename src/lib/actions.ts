@@ -576,6 +576,11 @@ async function getPlayer(playerId: number): Promise<DbPlayer> {
 // Sau moi lan doi diem: xac dinh lai doi thang CAP theo tong diem.
 // - Doi nao cham 80 tong truoc thi thang chung cuoc (duoc ghi lai luc cham
 //   80, khong doi du tong doi thu co vuot len sau khi tran van danh den 21).
+// - Tong 80–80 (chi xay ra khi nhap tay 1 lan, khong co lich su diem):
+//   doi mang sang cao hon cham 80 truoc (can it diem rieng hon de cham
+//   80) nen thang cap.
+// - Tran 4 mo rong toi 25: doi cham 25 (thang tran 4) thang cap, bat ke
+//   tong thap hon — theo Dieu le §2.
 // - Neu tran 4 ket thuc ma chua doi nao cham 80 tong thi doi co tong cao
 //   hon thang cap (bang tong thi doi thang tran 4 thang cap).
 // - Trong tai chot tay (winner_manual) thi giu nguyen.
@@ -611,17 +616,29 @@ async function reevaluatePairing(pairingId: string): Promise<void> {
   if (winner == null) {
     // Tran 4 dang mo rong toi 25 (co extended_25 da ghi) thi khong khoa
     // 80 giua chung: doi cham 80 trong luc mo rong khong thang luot
-    // ngay — luot chi chot khi tran 4 ket thuc o 25 (doi cham 25 luon
-    // co tong cao hon, vi tong hoa < 80 luc kich hoat mo rong). Khoa 80
-    // chi ap dung khi tran 4 chua mo rong, hoac da ket thuc.
+    // ngay — luot chi chot khi tran 4 ket thuc o 25. Khoa 80 chi ap
+    // dung khi tran 4 chua mo rong, hoac da ket thuc (khong mo rong).
     const inExtension = !m4Finished && m4.extended_25 === true;
     if (m4Finished) {
-      const byTotal = tieWinnerByTotal(totalA, totalB);
-      if (byTotal) {
-        winner = byTotal === 'a' ? teamA : teamB;
+      if (m4.extended_25 === true && matchWin != null) {
+        // Tran 4 mo rong toi 25: doi cham 25 thang luot (Dieu le §2),
+        // bat ke tong thap hon — doi bi dan co the ghi nhieu diem hon
+        // trong luc mo rong vi bat dau tu diem rieng thap hon (vd. mang
+        // sang 50–57, hoa 71–71, thang tran 4 25–19 nhung tong 75–76).
+        winner = matchWin === 'a' ? teamA : teamB;
+      } else if (totalA === 80 && totalB === 80 && carried.a !== carried.b) {
+        // Nhap tay 1 lan ra tong 80–80: doi mang sang cao hon cham 80
+        // truoc (can it diem rieng hon) nen thang cap. Mang sang bang
+        // nhau thi tong 80–80 khong xay ra (tran 4 khong the 21–21).
+        winner = carried.a > carried.b ? teamA : teamB;
       } else {
-        const byHigher = tieWinnerByHigherTotal(totalA, totalB, matchWin);
-        winner = byHigher === 'a' ? teamA : byHigher === 'b' ? teamB : null;
+        const byTotal = tieWinnerByTotal(totalA, totalB);
+        if (byTotal) {
+          winner = byTotal === 'a' ? teamA : teamB;
+        } else {
+          const byHigher = tieWinnerByHigherTotal(totalA, totalB, matchWin);
+          winner = byHigher === 'a' ? teamA : byHigher === 'b' ? teamB : null;
+        }
       }
     } else if (!inExtension) {
       const byTotal = tieWinnerByTotal(totalA, totalB);

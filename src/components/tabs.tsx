@@ -2824,8 +2824,9 @@ export function StandingsTab({ state }: TabProps) {
 function BkCard({ p, state, isFinal = false }: { p: PairingState; state: FullState; isFinal?: boolean }) {
   const m1 = p.matches.find((m) => m.match_no === 1);
   const m4 = p.matches.find((m) => m.match_no === 4);
-  // Khoang gio nhu demo: gio bat dau tran 1 → gio bat dau tran 4.
-  const timeTxt = m1 && m4 && m1.projected_start && m4.projected_start ? `${fmtTimeVN(m1.projected_start)} – ${fmtTimeVN(m4.projected_start)}` : '—';
+  // Khoang gio: gio bat dau tran 1 → gio KET THUC tran 4 (truoc day
+  // dung gio bat dau tran 4 nen the chung ket ghi 15:05 thay vi 15:20).
+  const timeTxt = m1 && m4 && m1.projected_start ? `${fmtTimeVN(m1.projected_start)} – ${fmtTimeVN(m4.projected_end ?? m4.projected_start)}` : '—';
   // Nhan vong nhu demo: "Vong nhanh · Nhanh 1" thay vi "Nhanh 1 · Luot 1".
   const bkLabel = p.stage === 'branch' ? `Vòng nhánh · Nhánh ${p.branch === 'N1' ? '1' : '2'}` : p.label;
   const seedLabel: Record<string, [string, string]> = {
